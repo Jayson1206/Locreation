@@ -1,7 +1,7 @@
 # Fresh educational-tour prototype design
 
 Date: 5 October 2026, Malaysia time
-Status: conversational design approved; written specification awaiting review
+Status: written specification approved by the user on 5 October 2026
 Repository: C:/Users/User/Downloads/Github/FinalYearProject
 
 ## Purpose and agreed scope
