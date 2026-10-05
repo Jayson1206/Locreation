@@ -32,6 +32,31 @@
 - A learner's final answer save overlaps completion: complete only after all saved answers exist, and allow no write after completion.
 - A published tour is reloaded after its draft and photos change: retain its frozen content, photo access and recoverable link.
 
+## Learning-Paced Execution
+
+The user requested step-by-step development on 5 October 2026 so they can learn along the way. The tasks below are a roadmap, not authorization to build the whole platform in one session. Work through one small, inspectable increment at a time in this chat.
+
+For each increment:
+
+1. Explain its purpose and the concepts needed for it in plain language.
+2. Make only the changes for that increment.
+3. Show the relevant files and explain how they fit together.
+4. Run the appropriate check and give the user a short exercise or manual check.
+5. Report what works and any limitation. Pause for the user's questions and readiness before starting the next increment.
+
+Teaching sequence:
+
+1. Project setup: create the fresh Next.js/TypeScript application and run a simple homepage locally. Explain Next.js, React, TypeScript and the basic folder structure. This is the first implementation increment only.
+2. Shared backend connection: introduce Supabase, privately configure the project connection and verify it. Explain why shared data is needed for a laptop-to-phone workflow.
+3. Author identity: implement sign-in and the owned tour list. Explain authentication and ownership.
+4. First saved tour: create, edit, save and reload a small tour draft. Explain browser/server/database flow before adding checkpoint complexity.
+5. Checkpoints and photographs: add context fields, checkpoint ordering and photo upload in separate inspectable increments if needed.
+6. Review and publication: approve saved content, create a stable learner link and verify later draft edits leave that version unchanged.
+7. Learner participation: add manual checkpoint access, saved answers, resume and completion in separate increments.
+8. Internet deployment: publish the working app, configure its real origin and verify the shared phone workflow.
+
+The approved final prototype requirements and verification rules still apply. An early setup step is not a completed prototype. Do not add features from later increments while teaching the current one. Existing task tests and interface definitions guide implementation as their corresponding increments are reached.
+
 ## Shared Types and Boundaries
 
 Define these in src/domain/tour.ts. Use UUID strings for entity/checkpoint IDs and ISO timestamp strings for times.
@@ -109,4 +134,4 @@ Keep domain validation independent of Next.js. Return expected service failures 
 
 The tasks cover the approved manual workflow and all five review-focus cases. Interfaces share the same saved draft/publication/participation types. Configuration and setup are included in deliverables that need them, rather than independent scaffolding milestones. No Tour Studio subsystem or research dashboard is imported.
 
-Recommend native implementation in this chat, with parallel focused investigation/review when useful and an independent final reviewer. These tasks share data and UI interfaces, so keeping the main implementation together limits handoff churn. The user must review this written plan and select the execution approach before product implementation starts.
+Execution will be learning-paced in this chat, following the sequence above. Use parallel focused investigation or review when useful without advancing later teaching increments. The full tasks share data and UI interfaces, so keep their contracts consistent while teaching them gradually. Review the revised first increment with the user before application implementation starts, and pause between increments for their questions and readiness.
