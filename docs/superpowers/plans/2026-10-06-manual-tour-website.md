@@ -12,7 +12,7 @@
 
 **Repository:** `C:\Users\User\Downloads\Github\FinalYearProject`. Put application files at this repository root, not inside the earlier workspace's `platform/` or a second nested application directory. All paths below are relative to this repository.
 
-**Plan status:** Written and self-reviewed; awaiting user review and execution-method selection. No product code, dependencies, external accounts or hosted configuration were created by writing this plan.
+**Plan status:** Approved and in execution. Paused at the user's request on 7 October 2026 after the initial local-frontend/live-Supabase save-and-publish checks. Tasks 1 to 4 are partially complete; public hosting and additional live checks remain. Tasks 5 to 9 remain pending. See [pause handover](../../continuation.md) and [verification](../../verification.md).
 
 ## Global constraints
 

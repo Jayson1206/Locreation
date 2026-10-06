@@ -17,3 +17,12 @@ Only Google is used by the application. User-owned Google client secret belongs 
 Maps use MapTiler; configure the public key's allowed origins for the local and hosted app.
 
 No service setup or live authentication is implied by a passing local build.
+
+## Setup progress at pause
+
+Google OAuth is configured and one real sign-in succeeded. The two local callback URLs above are saved. Google Cloud project ID is solid-pact-510815-p1. Cloudflare Pages and MapTiler remain pending.
+
+Migrations 202610060001_core.sql, 202610060002_publication.sql and 202610060003_draft_read_lock.sql have been applied manually through the fresh project's SQL editor. Before the first CLI db push, link this exact project and reconcile migration history using Supabase migration repair for these three versions after verifying the schema. Do not re-run CREATE TABLE statements blindly, reset the project or delete data. No CLI management credential has been configured yet.
+
+See continuation.md for the exact restart point.
+
