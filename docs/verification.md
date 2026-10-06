@@ -1,6 +1,6 @@
 # Verification evidence
 
-Status: user resumed on 7 October 2026 (Asia/Kuala_Lumpur). Multiple-checkpoint text authoring verified locally with the live backend. Public deployment awaits Cloudflare authorization; full release unfinished.
+Status: user resumed on 7 October 2026 (Asia/Kuala_Lumpur). Multiple-checkpoint text authoring verified locally with the live backend. The public website is deployed and 6/6 signed-out hosted smoke checks passed. Hosted authentication settings are saved and verified, and Google reached the real account chooser. Successful hosted sign-in and live hosted author save/publish remain pending; full release unfinished.
 
 ## Automated checks executed, 6 October 2026
 
@@ -29,18 +29,18 @@ These are live backend checks with a local frontend. They do **not** establish p
 
 An independent read-only foundation review found three recovery defects. Each was reproduced with a failing regression, then fixed: original recovery revision now survives repeated reloads; invalid coordinate recovery retains text; raw partial coordinate input survives preview and is included in dirty tracking. The nine targeted recovery/editor/reducer tests passed after the fix; the full 34-test UI/unit suite then passed. No whole-release review is claimed.
 
-Desktop author and learner screens were visually inspected. Sign-in was also checked at an actual measured 390px viewport without horizontal overflow. A later attempted 390px override for author/learner pages still measured 1440px, so those captures are **desktop evidence only**. Mobile author/learner and actual-phone checks remain pending.
+Desktop author and learner screens were visually inspected. Sign-in was also checked at an actual measured 390px viewport without horizontal overflow. A later attempted 390px override for author/learner pages still measured 1440px, so those captures are **desktop evidence only**. The resumed-run evidence below records subsequent measured narrow author/learner checks. Actual-phone checks remain pending.
 
 Local screenshots are in ignored `.private/evidence/`. Fictional test IDs are recorded in `.private/test-fixtures.json`.
 
 ## Not yet verified or implemented
 
-- Cloudflare Pages deployment, public origin redirects and deep-link refresh.
+- Successful hosted Google sign-in and live hosted author save/publish. Hosted origin/return settings, Pages deployment and public deep-link refresh are verified.
 - A second real author, foreign-owner hosted API checks and real network concurrency.
 - Photos, server image processing and map guidance. Multiple-checkpoint text editing is now implemented and locally live-tested.
-- Mobile author/learner layout and actual-phone sign-in, upload, GPS and viewing.
+- Full hosted author/editor layout and actual-phone sign-in, upload, GPS and viewing. Narrow local author/learner layout and hosted signed-out viewer/sign-in screens have browser viewport evidence below.
 - Backup/restore, scoped fixture cleanup, quota/resource failures and final-release verification.
-- Hosted Google return URLs and cross-device sign-in remain pending. Google-only backend providers are now verified.
+- Cross-device sign-in remains pending. Hosted Google return URLs and Google-only backend providers are verified.
 
 ## Resumed run, 7 October 2026
 
@@ -48,6 +48,9 @@ Local screenshots are in ignored `.private/evidence/`. Fictional test IDs are re
 - Real backend: created a separate fictional three-checkpoint tour, filled text/coordinates/activity, moved point 3 to the beginning, saved and reloaded. The complete order returned as 3/1/2. Published it to a separate stable share and opened it on the learner origin. The learner jumped directly to the final checkpoint and read its explanation without GPS permission.
 - Author and learner viewport measurements: window width390, document client375, scroll375, no horizontal overflow. Screenshots in .private/evidence. These establish narrow browser layout only. Full-page capture timed out once; viewport capture succeeded.
 - Supabase provider dashboard saved and showed Email Disabled and Google Enabled. Other providers and anonymous sign-ins are disabled.
-- Cloudflare Free account ready; Pages project fyp-educational-tours created. No deployment completed. CLI consent timed out; dashboard file upload was blocked by the extension's file-URL permission being off. No additional permission was enabled by the agent.
-- A six-check signed-out Playwright smoke harness is ready. Configuration failure and discovery were checked; it has not run against a hosted website. Its single-checkpoint test fixture cannot establish jumping over intermediate checkpoints.
+- Cloudflare Free account ready; existing Pages project `fyp-educational-tours` deployed successfully by Wrangler direct upload with branch `main`, build `f7e804f`. Stable website https://fyp-educational-tours.pages.dev; deployment https://c90ce2e8.fyp-educational-tours.pages.dev. The initial authorization callback failed because Wrangler's local receiver expired after 120 seconds. A fresh same-scope login succeeded. The earlier dashboard upload was blocked by the extension's file-URL permission; no extension permission change was needed for CLI deployment.
+- Hosted smoke run: `FYP_E2E_URL=https://fyp-educational-tours.pages.dev`, `FYP_E2E_SHARE_ID=deaf3e57-bc69-4bf6-8487-22dd982618be`, `npm.cmd run test:e2e`, 6/6 passed against the real hosted site and Supabase. Fresh signed-out contexts verified the author route guard, the published single-checkpoint tour and deep-link reload, an unavailable link, noindex response headers and no horizontal overflow at desktop and 390px. The fixture cannot establish jumping over intermediate checkpoints. Configuration failure and test discovery also passed their earlier checks.
+- Separate manual hosted learner check: Chrome opened `https://fyp-educational-tours.pages.dev/t/64e15229-9abe-4a54-a4b1-9bab2910c1b0`, loaded the three-point route and clicked `3 Example point 2 Finish` directly from the start. The article showed Example point 2 and `3 of 3`. This verifies direct selection of the final checkpoint on the real hosted site; it is separate from the six automated single-checkpoint checks.
+- The user approved the exact hosted settings. Supabase Site URL `https://fyp-educational-tours.pages.dev` was saved and verified after reload; exact callback `https://fyp-educational-tours.pages.dev/auth/callback` was added while keeping both local callbacks. Existing Google client FYP Tours Web's hosted origin was saved as URIs 2 and verified by reopening the client, preserving its localhost origin and Supabase redirect.
+- Hosted `/author` redirected to sign-in, and Continue with Google reached the real Google account chooser. The user has been asked to select the same test author. Successful hosted sign-in and the live hosted author save/publish flow remain pending. No physical-phone, second-author or real network concurrency result is claimed.
 - Two fictional tours remain in the scoped .private/test-fixtures.json manifest. Neither fixture cleanup nor a physical-phone check has run.
