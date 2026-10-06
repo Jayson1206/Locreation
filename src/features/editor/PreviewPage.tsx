@@ -1,0 +1,31 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useDraft } from "./useDraft";
+import { TourView } from "../viewer/TourView";
+export function PreviewPage() {
+  const { tourId = "" } = useParams();
+  return <Preview key={tourId} tourId={tourId} />;
+}
+function Preview({ tourId }: { tourId: string }) {
+  const draft = useDraft(tourId),
+    [selected, setSelected] = useState("");
+  return (
+    <>
+      <div className="page preview-bar">
+        <Link to={"/author/tours/" + tourId}>← Return to editing</Link>
+        <p>Private preview. This does not publish your tour.</p>
+      </div>
+      {draft.content ? (
+        <TourView
+          content={draft.content}
+          selectedCheckpointId={
+            selected || draft.content.checkpoints[0]?.id || ""
+          }
+          onSelect={setSelected}
+        />
+      ) : (
+        <p role="status">{draft.message || "Loading preview…"}</p>
+      )}
+    </>
+  );
+}

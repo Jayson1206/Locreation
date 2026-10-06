@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check:config": "node scripts/check-config.mjs",
-    "deploy": "npm run check:config && npm run build && wrangler pages deploy dist"
+    "deploy": "npm run check:config && npm run build && wrangler pages deploy dist",
+    "test:database": "vitest run --config vitest.database.config.ts"
   },
   "keywords": [],
   "author": "",
@@ -29,6 +30,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
     "@testing-library/jest-dom": "^7.0.1",
@@ -42,6 +44,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "jsdom": "^30.1.2",
+    "prettier": "^3.9.9",
     "supabase": "^2.119.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.1",
@@ -51,6 +54,7 @@
   },
   "private": true,
   "overrides": {
-    "maplibre-gl": "6.4.1"
+    "maplibre-gl": "6.4.1",
+    "sharp": "0.35.5"
   }
 }
