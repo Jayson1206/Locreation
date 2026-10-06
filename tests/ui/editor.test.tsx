@@ -62,9 +62,7 @@ it("requires explicit saving and never publishes unsaved text", async () => {
   await user.clear(title);
   await user.type(title, "Edited title");
   expect(mocks.saveDraft).not.toHaveBeenCalled();
-  expect(
-    screen.getByRole("button", { name: "Publish", exact: true }),
-  ).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Publish" })).toBeDisabled();
   await user.click(screen.getByRole("button", { name: "Save draft" }));
   await waitFor(() =>
     expect(mocks.saveDraft).toHaveBeenCalledWith(
@@ -74,9 +72,7 @@ it("requires explicit saving and never publishes unsaved text", async () => {
     ),
   );
   await waitFor(() =>
-    expect(
-      screen.getByRole("button", { name: "Publish", exact: true }),
-    ).toBeEnabled(),
+    expect(screen.getByRole("button", { name: "Publish" })).toBeEnabled(),
   );
   expect(mocks.publishTour).not.toHaveBeenCalled();
 });

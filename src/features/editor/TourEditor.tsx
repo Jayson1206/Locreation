@@ -161,7 +161,12 @@ function Editor({ tourId }: { tourId: string }) {
             : draft.message || "All changes saved."}
       </p>
       {draft.recoveryWarning && (
-        <p className="notice">{draft.recoveryWarning}</p>
+        <div className="notice">
+          <p>{draft.recoveryWarning}</p>
+          <button onClick={draft.downloadRecovery}>
+            Download recovery copy
+          </button>
+        </div>
       )}
       {(draft.status === "error" || draft.status === "conflict") && (
         <div role="alert" className="error">
@@ -312,6 +317,10 @@ function Editor({ tourId }: { tourId: string }) {
               <CheckpointFields
                 key={checkpoint.id + ":" + draft.draft?.revision}
                 checkpoint={checkpoint}
+                input={draft.inputs[checkpoint.id]}
+                onCoordinatesChange={(input) =>
+                  draft.updateCoordinates(checkpoint.id, input)
+                }
                 onChange={(c) =>
                   draft.updateContent({
                     ...content,

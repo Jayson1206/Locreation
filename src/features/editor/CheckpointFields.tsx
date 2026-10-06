@@ -1,28 +1,18 @@
-import { useState } from "react";
 import type { Checkpoint } from "../../domain/tour";
+import { coordinateError, type CoordinateInput } from "./coordinates";
 export function CheckpointFields({
   checkpoint,
+  input,
+  onCoordinatesChange,
   onChange,
 }: {
   checkpoint: Checkpoint;
+  input: CoordinateInput;
+  onCoordinatesChange: (value: CoordinateInput) => void;
   onChange: (value: Checkpoint) => void;
 }) {
-  const [lat, setLat] = useState(checkpoint.coordinates?.lat.toString() ?? ""),
-    [lng, setLng] = useState(checkpoint.coordinates?.lng.toString() ?? "");
-  function coordinate(a: string, b: string) {
-    const latitude = Number(a),
-      longitude = Number(b);
-    onChange({
-      ...checkpoint,
-      coordinates:
-        a.trim() &&
-        b.trim() &&
-        Number.isFinite(latitude) &&
-        Number.isFinite(longitude)
-          ? { lat: latitude, lng: longitude }
-          : null,
-    });
-  }
+  const coordinateIssue = coordinateError(input),
+    errorId = "coordinate-error-" + checkpoint.id;
   return (
     <fieldset className="checkpoint-fields">
       <legend>Checkpoint details</legend>
@@ -57,11 +47,12 @@ export function CheckpointFields({
             step="any"
             min={-90}
             max={90}
-            value={lat}
-            onChange={(e) => {
-              setLat(e.target.value);
-              coordinate(e.target.value, lng);
-            }}
+            aria-invalid={!!coordinateIssue}
+            aria-describedby={coordinateIssue ? errorId : undefined}
+            value={input.lat}
+            onChange={(e) =>
+              onCoordinatesChange({ ...input, lat: e.target.value })
+            }
           />
         </label>
         <label>
@@ -72,14 +63,20 @@ export function CheckpointFields({
             step="any"
             min={-180}
             max={180}
-            value={lng}
-            onChange={(e) => {
-              setLng(e.target.value);
-              coordinate(lat, e.target.value);
-            }}
+            aria-invalid={!!coordinateIssue}
+            aria-describedby={coordinateIssue ? errorId : undefined}
+            value={input.lng}
+            onChange={(e) =>
+              onCoordinatesChange({ ...input, lng: e.target.value })
+            }
           />
         </label>
       </div>
+      {coordinateIssue && (
+        <p id={errorId} className="field-error">
+          {coordinateIssue}
+        </p>
+      )}
       <p className="field-hint">
         A guidance pin, never an access requirement. Map placement is being
         connected.
