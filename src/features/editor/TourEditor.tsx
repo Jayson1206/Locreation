@@ -5,6 +5,7 @@ import { validateContent, type ValidationIssue } from "../../domain/validation";
 import { listTours, publishTour, unpublishTour } from "../tours/api";
 import { TourView } from "../viewer/TourView";
 import { CheckpointFields } from "./CheckpointFields";
+import { CheckpointList } from "./CheckpointList";
 import { useDraft } from "./useDraft";
 export function TourEditor() {
   const { tourId = "" } = useParams();
@@ -52,7 +53,35 @@ function Editor({ tourId }: { tourId: string }) {
       </section>
     );
   const content = draft.content,
-    checkpoint = content.checkpoints[0];
+    checkpoint =
+      content.checkpoints.find((c) => c.id === selected) ??
+      content.checkpoints[0];
+  function addCheckpoint() {
+    if (content.checkpoints.length >= 100) return;
+    const checkpoint = newCheckpoint();
+    draft.updateContent({
+      ...content,
+      checkpoints: [...content.checkpoints, checkpoint],
+    });
+    setSelected(checkpoint.id);
+  }
+  function moveCheckpoint(id: string, direction: -1 | 1) {
+    const checkpoints = [...content.checkpoints];
+    const from = checkpoints.findIndex((c) => c.id === id),
+      to = from + direction;
+    if (from < 0 || to < 0 || to >= checkpoints.length) return;
+    setSelected(checkpoint?.id ?? id);
+    [checkpoints[from], checkpoints[to]] = [checkpoints[to], checkpoints[from]];
+    draft.updateContent({ ...content, checkpoints });
+  }
+  function removeCheckpoint(id: string) {
+    const index = content.checkpoints.findIndex((c) => c.id === id);
+    if (index < 0) return;
+    const checkpoints = content.checkpoints.filter((c) => c.id !== id);
+    if (checkpoint?.id === id)
+      setSelected((checkpoints[index] ?? checkpoints[index - 1])?.id ?? "");
+    draft.updateContent({ ...content, checkpoints });
+  }
   async function publish() {
     if (
       !draft.content ||
@@ -269,21 +298,14 @@ function Editor({ tourId }: { tourId: string }) {
       ) : (
         <div className="editor-layout">
           <aside className="editor-guide">
-            <p className="eyebrow">Build your tour</p>
-            <h2>
-              A place.
-              <br />A checkpoint.
-              <br />
-              Something to discover.
-            </h2>
-            <p>
-              Start with one checkpoint. Describe how to find it and what
-              learners can explore there.
-            </p>
-            <p className="muted">
-              Checkpoint order provides guidance. It never restricts learner
-              access.
-            </p>
+            <CheckpointList
+              checkpoints={content.checkpoints}
+              selectedId={checkpoint?.id ?? null}
+              onSelect={setSelected}
+              onAdd={addCheckpoint}
+              onMove={moveCheckpoint}
+              onRemove={removeCheckpoint}
+            />
           </aside>
           <div className="editor-form">
             <fieldset>
@@ -324,21 +346,16 @@ function Editor({ tourId }: { tourId: string }) {
                 onChange={(c) =>
                   draft.updateContent({
                     ...content,
-                    checkpoints: [c, ...content.checkpoints.slice(1)],
+                    checkpoints: content.checkpoints.map((existing) =>
+                      existing.id === c.id ? c : existing,
+                    ),
                   })
                 }
               />
             ) : (
-              <button
-                onClick={() =>
-                  draft.updateContent({
-                    ...content,
-                    checkpoints: [newCheckpoint()],
-                  })
-                }
-              >
-                Add your first checkpoint
-              </button>
+              <p className="muted">
+                Select or add a checkpoint to edit its details.
+              </p>
             )}
           </div>
         </div>

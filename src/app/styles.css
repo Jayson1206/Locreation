@@ -544,3 +544,36 @@ button:disabled {
     gap: 12px;
   }
 }
+
+.author-checkpoints ol {
+  padding: 0;
+  margin: 24px 0;
+  list-style: none;
+}
+.author-checkpoints li {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #d7dcd3;
+}
+.author-checkpoints .checkpoint-link {
+  width: 100%;
+  text-align: left;
+}
+.author-checkpoints .checkpoint-link > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.checkpoint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.checkpoint-actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.author-checkpoints .notice {
+  padding: 14px;
+}
