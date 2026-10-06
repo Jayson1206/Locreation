@@ -1,6 +1,6 @@
 # Verification evidence
 
-Status: user resumed on 7 October 2026 (Asia/Kuala_Lumpur). Multiple-checkpoint text authoring verified locally with the live backend. The public website is deployed and 6/6 signed-out hosted smoke checks passed. Hosted authentication settings are saved and verified, and Google reached the real account chooser. Successful hosted sign-in and live hosted author save/publish remain pending; full release unfinished.
+Status: paused at the user's explicit request on 7 October 2026 (Asia/Kuala_Lumpur) after hosted text-workflow verification. The public website is deployed. One author's hosted Google sign-in/session reload and the existing three-checkpoint tour's save, preview, publication update, unpublish and republish are verified on build `f7e804f`. Six signed-out hosted smoke checks passed earlier. Photos and maps remain unimplemented; full release unfinished. Resume only on user request, with no scheduled wake or monitoring.
 
 ## Automated checks executed, 6 October 2026
 
@@ -35,9 +35,9 @@ Local screenshots are in ignored `.private/evidence/`. Fictional test IDs are re
 
 ## Not yet verified or implemented
 
-- Successful hosted Google sign-in and live hosted author save/publish. Hosted origin/return settings, Pages deployment and public deep-link refresh are verified.
+- Hosted new-tour creation. Hosted Google sign-in/session reload and the existing-tour save, private preview and publication lifecycle are verified below; this does not complete all Task 1 to 4 acceptance checks.
 - A second real author, foreign-owner hosted API checks and real network concurrency.
-- Photos, server image processing and map guidance. Multiple-checkpoint text editing is now implemented and locally live-tested.
+- Photos, server image processing and map guidance. Multiple-checkpoint text editing is implemented, locally live-tested and has the existing-tour hosted evidence below.
 - Full hosted author/editor layout and actual-phone sign-in, upload, GPS and viewing. Narrow local author/learner layout and hosted signed-out viewer/sign-in screens have browser viewport evidence below.
 - Backup/restore, scoped fixture cleanup, quota/resource failures and final-release verification.
 - Cross-device sign-in remains pending. Hosted Google return URLs and Google-only backend providers are verified.
@@ -52,5 +52,22 @@ Local screenshots are in ignored `.private/evidence/`. Fictional test IDs are re
 - Hosted smoke run: `FYP_E2E_URL=https://fyp-educational-tours.pages.dev`, `FYP_E2E_SHARE_ID=deaf3e57-bc69-4bf6-8487-22dd982618be`, `npm.cmd run test:e2e`, 6/6 passed against the real hosted site and Supabase. Fresh signed-out contexts verified the author route guard, the published single-checkpoint tour and deep-link reload, an unavailable link, noindex response headers and no horizontal overflow at desktop and 390px. The fixture cannot establish jumping over intermediate checkpoints. Configuration failure and test discovery also passed their earlier checks.
 - Separate manual hosted learner check: Chrome opened `https://fyp-educational-tours.pages.dev/t/64e15229-9abe-4a54-a4b1-9bab2910c1b0`, loaded the three-point route and clicked `3 Example point 2 Finish` directly from the start. The article showed Example point 2 and `3 of 3`. This verifies direct selection of the final checkpoint on the real hosted site; it is separate from the six automated single-checkpoint checks.
 - The user approved the exact hosted settings. Supabase Site URL `https://fyp-educational-tours.pages.dev` was saved and verified after reload; exact callback `https://fyp-educational-tours.pages.dev/auth/callback` was added while keeping both local callbacks. Existing Google client FYP Tours Web's hosted origin was saved as URIs 2 and verified by reopening the client, preserving its localhost origin and Supabase redirect.
-- Hosted `/author` redirected to sign-in, and Continue with Google reached the real Google account chooser. The user has been asked to select the same test author. Successful hosted sign-in and the live hosted author save/publish flow remain pending. No physical-phone, second-author or real network concurrency result is claimed.
+- Hosted `/author` redirected to sign-in, and Continue with Google reached the real Google account chooser. The user then selected the same real test author; successful hosted authentication and publication checks are recorded in the following section. No physical-phone, second-author or real network concurrency result is claimed.
 - Two fictional tours remain in the scoped .private/test-fixtures.json manifest. Neither fixture cleanup nor a physical-phone check has run.
+
+## Hosted author/publication checks, 7 October 2026 MYT
+
+Environment: Chrome on Windows, https://fyp-educational-tours.pages.dev, deployed build `f7e804f`, real Supabase project `uxyejxmhhtwalfhqzuac`. Existing fixture `[Test] Three checkpoints`, share ID `64e15229-9abe-4a54-a4b1-9bab2910c1b0`.
+
+- The user selected the same Google author. The hosted dashboard loaded the two owned test tours, and reload preserved the session. The existing three-checkpoint editor loaded.
+- Appended `Hosted authoring verified on 7 October 2026.` to point 3's explanation. Save draft reported Draft saved; reload retained the exact added value. Private preview displayed the saved marker.
+- Refreshed the public tour before publishing: it retained the old explanation and did not expose the new private marker.
+- Publish updates reported success and retained the same share link. The already-open learner retained its old snapshot; refresh displayed the published marker.
+- An independent anonymous REST request using only the public apikey, without an author bearer/session, returned HTTP 200 with three checkpoints and the published marker.
+- Unpublished through the specific fixture confirmation. The draft remained unchanged and the already-open learner retained its text; refreshing the learner showed unavailable.
+- Republished at the same share link. Refresh loaded the route, and directly selecting the final Example point 2 from the first checkpoint succeeded.
+- Hosted author editor and learner each measured viewport 390, document client 375 and scroll 375, without horizontal overflow. The first author viewport attempt measured 1920 and is not narrow evidence; retargeting the active hosted tab through normal navigation produced the 390px result. Fresh captures after rendering were visually inspected: `.private/evidence/hosted-editor-narrow.png` shows hosted editor controls, and `.private/evidence/hosted-learner-narrow.png` shows final Example point 2 selected. The viewport was reset afterward. This establishes browser layout evidence only, not actual-phone verification.
+
+Hosted evidence paths: `.private/evidence/hosted-author-publish.png`, `.private/evidence/hosted-published-edit.png`, `.private/evidence/hosted-learner-final.png`.
+
+This sequence verifies live hosted save/preview/update/unpublish/republish on an existing tour. It does not verify hosted new-tour creation, a second Google author, an actual phone, photos, maps or real concurrent network requests. The six signed-out automated smoke checks listed above ran earlier; they were not rerun for this sequence. No blanket completion of Tasks 1 to 4 or the full release is claimed.
