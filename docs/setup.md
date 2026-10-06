@@ -1,0 +1,19 @@
+# Setup
+
+Project folder: `C:\Users\User\Downloads\Github\FinalYearProject`.
+
+Install with `npm.cmd ci`, run `npm.cmd run dev`, build with `npm.cmd run build`.
+
+Copy `.env.example` to ignored `.env.local`. Use only public browser keys here. Never place a service-role key or Google client secret in a VITE variable.
+
+Supabase project: `uxyejxmhhtwalfhqzuac` (fresh project supplied by the user). Local public configuration is present. Cloudflare Pages, Google OAuth and MapTiler configuration are pending.
+
+Deployable output: `dist/`. Cloudflare Pages must use the SPA fallback (do not add a top-level 404.html). Free pages.dev address, no paid plan or card. Deployment URL is not yet available.
+
+Google OAuth redirect at Google: `https://uxyejxmhhtwalfhqzuac.supabase.co/auth/v1/callback`.
+Supabase allowed app redirects: `http://localhost:5173/auth/callback`, `http://127.0.0.1:5173/auth/callback`, and the exact hosted `https://<project>.pages.dev/auth/callback` once assigned.
+Only Google is used by the application. User-owned Google client secret belongs in Supabase's provider settings, never this repository.
+
+Maps use MapTiler; configure the public key's allowed origins for the local and hosted app.
+
+No service setup or live authentication is implied by a passing local build.

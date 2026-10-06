@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env*
+!.env.example
+!.env.hosted.example
+.private/
+.superpowers/
+test-results/
+playwright-report/
+coverage/
+*.tsbuildinfo
