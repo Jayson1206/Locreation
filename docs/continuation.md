@@ -1,41 +1,46 @@
-# Pause handover: 7 October 2026
+# Implementation handover: 7 October 2026
 
-The user asked to pause after the current task. Resume only when the user asks. No scheduled continuation or monitoring was created.
+The user resumed implementation on 7 October 2026. Public deployment currently awaits confirmation for Cloudflare deployment access. No scheduled continuation or monitoring exists.
 
 ## Work location and branch
 
 All project work is in `C:\Users\User\Downloads\Github\FinalYearProject`, branch `feat/manual-tour-website`.
 
-Implementation commits: `c2c85e6` foundation, `ef4dd5c` Google sign-in, `7f6d0ac` private drafts/publications, `a6afc46` recovery fixes. Later handover commit records this pause.
-
 Preserve the two pre-existing deleted 5 October planning files. They were not staged. No Git remote or push is configured. Do not restore the old Fieldnotes implementation or build a second nested app.
 
-## Services already configured
+## Services configured
 
 - Supabase project `uxyejxmhhtwalfhqzuac`, dashboard https://supabase.com/dashboard/project/uxyejxmhhtwalfhqzuac.
-- Google Cloud project `solid-pact-510815-p1`, name FYP Educational Tours, OAuth client FYP Tours Web.
-- User entered the Google client secret directly into Supabase. Never ask for it in chat or put it in the repository.
+- Google project `solid-pact-510815-p1`, FYP Educational Tours, OAuth client FYP Tours Web.
+- User entered the Google client secret directly into Supabase. Never request it in chat or store it in the repository.
 - Google callback: `https://uxyejxmhhtwalfhqzuac.supabase.co/auth/v1/callback`.
-- Supabase allowed app callbacks: `http://127.0.0.1:5173/auth/callback` and `http://localhost:5173/auth/callback`. Site URL remains the default localhost:3000; change it to the eventual hosted origin.
-- One real Google author sign-in succeeded. The user chose the account; do not choose among multiple Google accounts without their direction.
-- Core, publication and read-lock migrations 202610060001, 202610060002, 202610060003 were applied through the dashboard SQL editor. A migrations-history repair is still needed before using CLI db push; see setup.md.
-- Public .env.local values are present and ignored. No Supabase management token or service-role secret was collected.
-- No Cloudflare account readiness or MapTiler key has been confirmed. A Cloudflare dashboard tab was opened, but no account creation, hosting configuration or deployment was performed. No billing, trial or card was enabled.
+- Supabase allowed app callbacks: `http://127.0.0.1:5173/auth/callback` and `http://localhost:5173/auth/callback`. Site URL remains localhost:3000 until the hosted origin is working.
+- Google-only backend configuration verified: Email Disabled, Google Enabled; other providers and anonymous sign-ins disabled.
+- One real Google author sign-in succeeded, with the identity selected by the user. The session remained usable during this resumed run.
+- Migrations 202610060001, 202610060002 and 202610060003 were applied through the SQL editor. Repair migration history before CLI db push; do not blindly repeat CREATE TABLE or reset data. The media migration must use version 004 or higher.
+- Ignored .env.local contains only public app configuration. No service-role or management token was collected. MapTiler remains unconfigured.
+- User created/signed into Cloudflare Free. Account ID `d581435d0ddfdebd2694583b1007d369`. Pages project `fyp-educational-tours` was created through the dashboard. Intended hostname `fyp-educational-tours.pages.dev`; there is no successful deployment yet.
+- Wrangler's Pages-only OAuth consent was prepared with account:read, user:read and pages:write; offline access is added by Wrangler. It timed out without authorization. A second attempt was canceled after switching to dashboard upload. Browser upload then failed because the Chrome extension's Allow access to file URLs permission is off. Neither the permission nor CLI access was granted by the agent. An asynchronous question asks whether the agent may refresh and authorize the limited Wrangler consent. Await the answer, then generate a fresh OAuth flow. Do not reuse expired callback codes.
+- No card, paid trial or billing was enabled.
 
-## Current implementation boundary
+## Current implementation
 
-Google sign-in, owned dashboard, a minimal single-checkpoint editor, explicit draft saves, raw coordinate validation, recovery, private preview, publish/update/unpublish, stable link and freely accessible public viewer.
+Google sign-in, owned dashboard, multiple-checkpoint editor, add/remove confirmation/reorder, explicit saves, coordinate validation/recovery, private preview, publish/update/unpublish, stable links and unrestricted learner navigation.
 
-This is not the full requested website. The editor still needs multi-checkpoint add/remove/reorder, photos and map pinning. Its manual coordinate inputs are deliberate scaffolding for the first service-path proof.
+Photos and map pin placement are not implemented. Numeric coordinate fields are temporary scaffolding.
 
-The real backend workflow was verified from a local frontend, including private draft isolation and public snapshot lifetime. See verification.md. The initial hosted milestone remains incomplete until Pages deployment and a second-device check work.
+All 42 app tests, four PostgreSQL integration tests, lint and the production build pass. A build-size warning remains. Live local-frontend/real-Supabase checks verified three complete checkpoints reordered 3/1/2, saved, reloaded, published and freely viewed. Author and learner viewport checks measured 390px with no horizontal overflow. These are browser viewport checks, not an actual phone or public hosting.
 
-## Next work, in order
+The hosted smoke harness is in playwright.config.ts and tests/e2e/public-viewer.spec.ts. Run `npm.cmd run test:e2e` with explicit FYP_E2E_URL and FYP_E2E_SHARE_ID. The existing single-checkpoint test share is recorded in the ignored fixture manifest. Six tests are discovered; no hosted execution has occurred. It intentionally fails when required configuration is absent.
 
-1. Finish free Cloudflare Pages setup with no payment card, deploy this build, add the exact hosted callback to Google/Supabase and validate deep links. Do not create another Supabase or Google project.
-2. Confirm the first save/publish/signed-out-view workflow at the hosted origin. Have the user select identities and perform consent as needed. Confirm Google-only backend provider configuration.
-3. Resume approved plan Tasks 5 to 7: photos, full checkpoint editor, maps. Existing migration 003 is the draft-read fix, so use a new higher migration version for media.
-4. Finish Tasks 8 to 9: two-author isolation, hosted races, phone/layout/accessibility, backup and operations.
-5. Complete final independent review and the Impeccable UI finish checks. A foundation review was performed, not a full-release review.
+The latest build archive is ignored `.private/fyp-website-build.zip`. Rebuild/repackage after code changes, before uploading.
 
-Do not equate mocked/local tests with real OAuth or physical-device evidence. Do not substitute demo content when backend calls fail. Keep source photos/AI/image-matching work outside this milestone until the approved steps are reached.
+## Next steps
+
+1. Complete Cloudflare authorization after the user's answer, then direct-deploy dist to the existing Pages project. Do not create a second project. If the user chooses manual deployment, provide the built archive for their dashboard upload. Keep credentials out of chat.
+2. Verify the actual public origin. Add its exact Supabase callback, Site URL and Google origin with browser action-time confirmation where required. Check public deep-link refresh and real hosted save/publish/signed-out viewing.
+3. Photos, then maps. Text-only multiple-checkpoint work was advanced while authentication was pending; Task 6 remains partial until photo integration and hosted verification. Task 5 preflight identified exclusive upload claims, uncertain-finalization readback and a hosted no-Docker WASM deployment spike as requirements. See the execution ledger for official source links.
+4. Complete two-author ownership/race checks, actual-phone checks, backups, operations and scoped cleanup.
+5. Final independent whole-branch review and Impeccable UI finish checks. Only the earlier foundation review is complete.
+
+Do not substitute mock data after backend failures or treat local/browser-emulated checks as hosted/physical-device evidence. Fictional fixtures and screenshots are in ignored .private paths. Both test tours remain published in the prototype backend; cleanup has not run.

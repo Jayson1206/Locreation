@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "check:config": "node scripts/check-config.mjs",
     "deploy": "npm run check:config && npm run build && wrangler pages deploy dist",
-    "test:database": "vitest run --config vitest.database.config.ts"
+    "test:database": "vitest run --config vitest.database.config.ts",
+    "test:e2e": "playwright test"
   },
   "keywords": [],
   "author": "",

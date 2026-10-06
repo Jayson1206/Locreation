@@ -1,6 +1,6 @@
 # Verification evidence
 
-Status: first authoring slice verified; full hosted release unfinished. Paused by the user after the current save-and-publish checks, 7 October 2026 (Asia/Kuala_Lumpur).
+Status: user resumed on 7 October 2026 (Asia/Kuala_Lumpur). Multiple-checkpoint text authoring verified locally with the live backend. Public deployment awaits Cloudflare authorization; full release unfinished.
 
 ## Automated checks executed, 6 October 2026
 
@@ -37,7 +37,17 @@ Local screenshots are in ignored `.private/evidence/`. Fictional test IDs are re
 
 - Cloudflare Pages deployment, public origin redirects and deep-link refresh.
 - A second real author, foreign-owner hosted API checks and real network concurrency.
-- Photos and server image processing; multiple-checkpoint editing and map guidance.
+- Photos, server image processing and map guidance. Multiple-checkpoint text editing is now implemented and locally live-tested.
 - Mobile author/learner layout and actual-phone sign-in, upload, GPS and viewing.
 - Backup/restore, scoped fixture cleanup, quota/resource failures and final-release verification.
-- Google-only backend provider restriction should be checked before release; only Google is exposed in the current application UI.
+- Hosted Google return URLs and cross-device sign-in remain pending. Google-only backend providers are now verified.
+
+## Resumed run, 7 October 2026
+
+- 42 app tests and four local PostgreSQL integration tests passed, with lint, TypeScript checking and production build. New regressions cover checkpoint addition, confirmed removal, stable identity/order, unsaved coordinate retention when switching, empty-tour restart, delayed-save reordering, the 100-checkpoint boundary and internal navigation recovery. Three missing controls and one selection defect were reproduced before their implementation/fix.
+- Real backend: created a separate fictional three-checkpoint tour, filled text/coordinates/activity, moved point 3 to the beginning, saved and reloaded. The complete order returned as 3/1/2. Published it to a separate stable share and opened it on the learner origin. The learner jumped directly to the final checkpoint and read its explanation without GPS permission.
+- Author and learner viewport measurements: window width390, document client375, scroll375, no horizontal overflow. Screenshots in .private/evidence. These establish narrow browser layout only. Full-page capture timed out once; viewport capture succeeded.
+- Supabase provider dashboard saved and showed Email Disabled and Google Enabled. Other providers and anonymous sign-ins are disabled.
+- Cloudflare Free account ready; Pages project fyp-educational-tours created. No deployment completed. CLI consent timed out; dashboard file upload was blocked by the extension's file-URL permission being off. No additional permission was enabled by the agent.
+- A six-check signed-out Playwright smoke harness is ready. Configuration failure and discovery were checked; it has not run against a hosted website. Its single-checkpoint test fixture cannot establish jumping over intermediate checkpoints.
+- Two fictional tours remain in the scoped .private/test-fixtures.json manifest. Neither fixture cleanup nor a physical-phone check has run.
