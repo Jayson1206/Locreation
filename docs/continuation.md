@@ -44,3 +44,9 @@ Verification: 55 app tests, lint/typecheck/build and 17 hosted desktop/narrow/ta
 On 7 October 2026, the user requested a visible account identity. Shared header now shows "Signed in as" plus the current session email, including a full-width phone row. It follows auth changes and clears on sign-out. No backend/auth setting or scope changed.
 
 Current deployment 2a6f9b73 supersedes a3d3b9f7; app index-DF1EfAw3.js and stylesheet index-CGKKZqEb.css. Verification: 56 app tests, lint/typecheck/build and six affected hosted desktop/narrow public-viewer checks passed. Actual signed-in hosted label and phone viewport verified. No new physical-phone report or data changes.
+
+## Current broader-palette release
+
+The user's latest direction is a less plain website with colours beyond green. The interface now combines navy, coral, blue and amber, with green retained for publication/save states. Uses self-hosted Manrope Variable; OFL text is included in public/licenses/Manrope-OFL.txt. Existing account display, authoring and learner flow remain intact.
+
+Current deployment 514eb07e supersedes 2a6f9b73; app index-B8SktKos.js and stylesheet index-D8zktqWo.css. Verification: 56 app tests, lint/typecheck/build, one design scan, 18 selected colour-contrast pairs and 17 hosted browser checks passed. One duplicate tablet scenario skipped. Desktop/phone visuals and 768px learner overflow checked; no new physical-phone report or performance benchmark. No backend/auth/data/billing changes. See DESIGN.md and verification.md.

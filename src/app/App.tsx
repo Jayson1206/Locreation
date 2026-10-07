@@ -51,7 +51,8 @@ export function Landing() {
       <div className="welcome-copy">
         <h1>
           Turn a place into
-          <br />a learning experience.
+          <br />a{" "}
+          <span className="welcome-highlight">learning experience.</span>
         </h1>
         <p>
           Create an educational tour with checkpoints, photos and activities.

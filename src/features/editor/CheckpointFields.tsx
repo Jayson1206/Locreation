@@ -27,7 +27,10 @@ export function CheckpointFields({
           onChange={(e) => onChange({ ...checkpoint, title: e.target.value })}
         />
       </label>
-      <section className="field-section" aria-label="Location guidance">
+      <section
+        className="field-section location-section"
+        aria-label="Location guidance"
+      >
         <h3>Location guidance</h3>
         <label>
           How to find this checkpoint
@@ -88,7 +91,10 @@ export function CheckpointFields({
           coordinates here.
         </p>
       </section>
-      <section className="field-section" aria-label="Learning content">
+      <section
+        className="field-section learning-section"
+        aria-label="Learning content"
+      >
         <h3>Learning content</h3>
         <label>
           Educational explanation
