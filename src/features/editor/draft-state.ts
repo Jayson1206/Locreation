@@ -1,4 +1,4 @@
-import type { TourContent, TourDraft } from "../../domain/tour";
+import type { PhotoRef, TourContent, TourDraft } from "../../domain/tour";
 import {
   coordinateInputs,
   parsedCoordinates,
@@ -23,6 +23,7 @@ export type DraftAction =
       inputs?: CoordinateInputs;
     }
   | { type: "edit"; content: TourContent }
+  | { type: "photo"; id: string; photo: PhotoRef }
   | { type: "coordinates"; id: string; input: CoordinateInput }
   | { type: "saving" }
   | {
@@ -106,6 +107,32 @@ export function draftReducer(
         content: action.content,
         inputs,
         dirty: dirty(action.content, inputs, state.draft),
+        message: state.status === "conflict" ? state.message : null,
+      };
+    }
+    case "photo": {
+      if (!state.content) return state;
+      const checkpoint = state.content.checkpoints.find(
+        (c) => c.id === action.id,
+      );
+      if (
+        !checkpoint ||
+        checkpoint.photos.length >= 5 ||
+        checkpoint.photos.some((p) => p.assetId === action.photo.assetId)
+      )
+        return state;
+      const content = {
+        ...state.content,
+        checkpoints: state.content.checkpoints.map((c) =>
+          c.id === action.id
+            ? { ...c, photos: [...c.photos, action.photo] }
+            : c,
+        ),
+      };
+      return {
+        ...state,
+        content,
+        dirty: dirty(content, state.inputs, state.draft),
         message: state.status === "conflict" ? state.message : null,
       };
     }

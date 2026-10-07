@@ -9,6 +9,9 @@ const mocks = vi.hoisted(() => ({
   saveDraft: vi.fn(),
   publishTour: vi.fn(),
   listTours: vi.fn(),
+  uploadPhoto: vi.fn(),
+  prepareImage: vi.fn(),
+  signPhotos: vi.fn(),
 }));
 vi.mock("../../src/features/tours/api", () => ({
   ...mocks,
@@ -17,7 +20,18 @@ vi.mock("../../src/features/tours/api", () => ({
 vi.mock("../../src/features/auth/auth-context", () => ({
   useAuth: () => ({ user: { id: "author-a" } }),
 }));
+vi.mock("../../src/features/media/api", () => ({
+  uploadPhoto: mocks.uploadPhoto,
+  signPhotos: mocks.signPhotos,
+}));
+vi.mock("../../src/features/media/images", () => ({
+  prepareImage: mocks.prepareImage,
+}));
 beforeEach(() => {
+  mocks.prepareImage.mockResolvedValue(
+    new Blob(["processed"], { type: "image/jpeg" }),
+  );
+  mocks.signPhotos.mockResolvedValue([]);
   sessionStorage.clear();
   vi.clearAllMocks();
   const content = fixture();
@@ -345,4 +359,151 @@ it("cancels internal navigation without losing unfinished checkpoint text", asyn
   expect(sessionStorage.getItem("tour:recovery:author-a:tour")).toContain(
     "Keep my unfinished checkpoint.",
   );
+});
+
+it("retains newer text when an upload finishes, then requires a separate draft save", async () => {
+  const user = userEvent.setup();
+  let finish: ((value: { assetId: string }) => void) | undefined;
+  mocks.uploadPhoto.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  mount();
+  await screen.findByLabelText("Tour title");
+  await user.upload(
+    screen.getByLabelText("Add checkpoint photo"),
+    new File(["original"], "photo.jpg", { type: "image/jpeg" }),
+  );
+  await waitFor(() => expect(mocks.uploadPhoto).toHaveBeenCalled());
+  expect(screen.getByRole("button", { name: "Save draft" })).toBeDisabled();
+  const title = screen.getByLabelText("Tour title");
+  await user.clear(title);
+  await user.type(title, "Edited during upload");
+  finish!({ assetId: "10000000-0000-4000-8000-000000000001" });
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Save draft" })).toBeEnabled(),
+  );
+  expect(title).toHaveValue("Edited during upload");
+  expect(mocks.saveDraft).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() =>
+    expect(mocks.saveDraft).toHaveBeenCalledWith(
+      "tour",
+      1,
+      expect.objectContaining({
+        title: "Edited during upload",
+        checkpoints: expect.arrayContaining([
+          expect.objectContaining({
+            photos: [
+              {
+                assetId: "10000000-0000-4000-8000-000000000001",
+                role: "location",
+                description: "",
+              },
+            ],
+          }),
+        ]),
+      }),
+    ),
+  );
+});
+it("retries a failed photo using the same upload ID", async () => {
+  const user = userEvent.setup();
+  mocks.uploadPhoto
+    .mockRejectedValueOnce(Error("Network unavailable"))
+    .mockResolvedValueOnce({ assetId: "10000000-0000-4000-8000-000000000001" });
+  mount();
+  await screen.findByLabelText("Tour title");
+  await user.upload(
+    screen.getByLabelText("Add checkpoint photo"),
+    new File(["original"], "photo.jpg", { type: "image/jpeg" }),
+  );
+  await screen.findByText("Network unavailable");
+  await user.click(screen.getByRole("button", { name: "Retry upload" }));
+  await waitFor(() => expect(mocks.uploadPhoto).toHaveBeenCalledTimes(2));
+  expect(mocks.uploadPhoto.mock.calls[0][1]).toBe(
+    mocks.uploadPhoto.mock.calls[1][1],
+  );
+});
+import type { TourContent } from "../../src/domain/tour";
+import { PreviewPage } from "../../src/features/editor/PreviewPage";
+it("the direct private preview signs saved photos and includes guidance without publishing", async () => {
+  const content: TourContent = fixture();
+  content.checkpoints[0].photos = [
+    {
+      assetId: "30000000-0000-4000-8000-000000000001",
+      role: "location",
+      description: "Portrait checkpoint guide",
+    },
+  ];
+  mocks.getDraft.mockResolvedValue({
+    id: "tour",
+    revision: 1,
+    content,
+    updatedAt: "2026-10-07T00:00:00Z",
+  });
+  mocks.signPhotos.mockResolvedValue([
+    {
+      assetId: content.checkpoints[0].photos[0].assetId,
+      url: "https://example.invalid/photo.jpg",
+      expiresAt: Date.now() + 900000,
+    },
+  ]);
+  render(
+    <RouterProvider
+      router={createMemoryRouter(
+        [{ path: "/author/tours/:tourId/preview", element: <PreviewPage /> }],
+        { initialEntries: ["/author/tours/tour/preview"] },
+      )}
+    />,
+  );
+  expect(
+    await screen.findByRole("img", { name: "Portrait checkpoint guide" }),
+  ).toBeVisible();
+  expect(mocks.signPhotos).toHaveBeenCalledWith({
+    mode: "author",
+    tourId: "tour",
+    assetIds: [content.checkpoints[0].photos[0].assetId],
+  });
+  expect(
+    screen.getByRole("region", { name: "Checkpoint guidance map" }),
+  ).toBeVisible();
+  expect(mocks.publishTour).not.toHaveBeenCalled();
+});
+it("a delayed save preserves checkpoint focus and subsequent typing", async () => {
+  let finish!: (v: unknown) => void;
+  mocks.saveDraft.mockImplementation(
+    (_id, revision, content) =>
+      new Promise((resolve) => {
+        finish = () =>
+          resolve({
+            id: "tour",
+            revision: revision + 1,
+            content,
+            updatedAt: "2026-10-07T00:00:00Z",
+          });
+      }),
+  );
+  mount();
+  const input = await screen.findByRole("textbox", {
+    name: "Educational explanation",
+  });
+  const u = userEvent.setup();
+  await u.type(input, " saved");
+  await u.click(screen.getByRole("button", { name: "Save draft" }));
+  await u.type(input, " later");
+  const value = (input as HTMLTextAreaElement).value;
+  finish(null);
+  await waitFor(() =>
+    expect(screen.getByLabelText("Draft save status")).toHaveTextContent(
+      "Unsaved changes",
+    ),
+  );
+  expect(screen.getByRole("textbox", { name: "Educational explanation" })).toBe(
+    input,
+  );
+  expect(input).toHaveFocus();
+  expect(input).toHaveValue(value);
 });

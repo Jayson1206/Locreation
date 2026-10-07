@@ -29,7 +29,7 @@ async function rpc<T = Record<string, unknown>>(
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;
- create schema auth;create table auth.users(id uuid primary key);
+ create schema auth;create table auth.users(id uuid primary key);create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
  grant usage on schema auth to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;
  insert into auth.users values ('${owner}'),('${other}');`);
@@ -37,6 +37,8 @@ beforeAll(async () => {
     "202610060001_core.sql",
     "202610060002_publication.sql",
     "202610060003_draft_read_lock.sql",
+    "202610060004_media.sql",
+    "202610070005_logical_conflict_status.sql",
   ]) {
     const path = "supabase/migrations/" + file;
     if (existsSync(path)) await db.exec(readFileSync(path, "utf8"));

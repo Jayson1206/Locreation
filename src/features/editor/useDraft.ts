@@ -7,7 +7,7 @@ import {
   checkpointSchema,
   validateContent,
 } from "../../domain/validation";
-import type { TourContent } from "../../domain/tour";
+import type { TourContent, PhotoRef } from "../../domain/tour";
 import { TourError } from "../../lib/errors";
 import { draftReducer, initialDraftState } from "./draft-state";
 import { coordinateError, type CoordinateInput } from "./coordinates";
@@ -181,6 +181,8 @@ export function useDraft(tourId: string) {
     recoveryWarning,
     updateContent,
     updateCoordinates,
+    appendPhoto: (id: string, photo: PhotoRef) =>
+      dispatch({ type: "photo", id, photo }),
     save,
     reload,
     downloadRecovery,

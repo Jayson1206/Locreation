@@ -1,0 +1,5 @@
+{
+  "nodeModulesDir": "auto",
+  "compilerOptions": { "lib": ["deno.ns", "dom", "esnext"] },
+  "tasks": { "test": "deno test --allow-read --allow-env tests" }
+}

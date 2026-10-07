@@ -88,7 +88,7 @@ it("keeps a partial coordinate dirty through preview and refuses to save an inco
   const user = userEvent.setup();
   const latitude = await screen.findByLabelText("Latitude");
   await user.type(latitude, "0");
-  expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes");
+  expect(screen.getByRole("status", {name:"Draft save status"})).toHaveTextContent("Unsaved changes");
   await user.click(screen.getByRole("button", { name: "Preview" }));
   await user.click(screen.getByRole("button", { name: "Return to editing" }));
   expect(screen.getByLabelText("Latitude")).toHaveValue(0);

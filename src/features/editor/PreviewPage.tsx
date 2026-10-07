@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useDraft } from "./useDraft";
 import { TourView } from "../viewer/TourView";
+import { CheckpointMap } from "../maps/CheckpointMap";
+import { PhotoGallery } from "../media/PhotoGallery";
 export function PreviewPage() {
   const { tourId = "" } = useParams();
   return <Preview key={tourId} tourId={tourId} />;
@@ -22,6 +24,22 @@ function Preview({ tourId }: { tourId: string }) {
             selected || draft.content.checkpoints[0]?.id || ""
           }
           onSelect={setSelected}
+          map={
+            <CheckpointMap
+              checkpoints={draft.content.checkpoints}
+              selectedCheckpointId={
+                selected || draft.content.checkpoints[0]?.id || ""
+              }
+              mode="viewer"
+              onSelect={setSelected}
+            />
+          }
+          renderPhotos={(c) => (
+            <PhotoGallery
+              photos={c.photos}
+              scope={{ mode: "author", tourId }}
+            />
+          )}
         />
       ) : (
         <p role="status">{draft.message || "Loading preview…"}</p>

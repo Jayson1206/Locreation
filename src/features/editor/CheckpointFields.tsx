@@ -78,8 +78,8 @@ export function CheckpointFields({
         </p>
       )}
       <p className="field-hint">
-        A guidance pin, never an access requirement. Map placement is being
-        connected.
+        A guidance pin, never an access requirement. Click the map or enter
+        coordinates here.
       </p>
       <label>
         Educational explanation

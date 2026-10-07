@@ -7,6 +7,9 @@ import { TourView } from "../viewer/TourView";
 import { CheckpointFields } from "./CheckpointFields";
 import { CheckpointList } from "./CheckpointList";
 import { useDraft } from "./useDraft";
+import { PhotoPicker } from "./PhotoPicker";
+import { CheckpointMap } from "../maps/CheckpointMap";
+import { PhotoGallery } from "../media/PhotoGallery";
 export function TourEditor() {
   const { tourId = "" } = useParams();
   return <Editor key={tourId} tourId={tourId} />;
@@ -21,7 +24,17 @@ function Editor({ tourId }: { tourId: string }) {
     [selected, setSelected] = useState(""),
     [discard, setDiscard] = useState(false),
     [withdraw, setWithdraw] = useState(false);
-  const blocker = useBlocker(draft.dirty);
+  const [uploading, setUploading] = useState(false);
+  const blocker = useBlocker(draft.dirty || uploading);
+  useEffect(() => {
+    if (!uploading) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [uploading]);
   useEffect(() => {
     let active = true;
     listTours()
@@ -88,6 +101,7 @@ function Editor({ tourId }: { tourId: string }) {
       !draft.draft ||
       draft.dirty ||
       busy ||
+      uploading ||
       draft.status === "saving"
     )
       return;
@@ -146,13 +160,14 @@ function Editor({ tourId }: { tourId: string }) {
           </h1>
         </div>
         <div className="actions">
-          <button onClick={() => setPreview(!preview)}>
+          <button disabled={uploading} onClick={() => setPreview(!preview)}>
             {preview ? "Return to editing" : "Preview"}
           </button>
           <button
             disabled={
               !draft.dirty ||
               busy ||
+              uploading ||
               draft.status === "saving" ||
               draft.status === "conflict"
             }
@@ -168,6 +183,7 @@ function Editor({ tourId }: { tourId: string }) {
             disabled={
               draft.dirty ||
               busy ||
+              uploading ||
               draft.status === "saving" ||
               !publication ||
               draft.status === "conflict"
@@ -182,7 +198,7 @@ function Editor({ tourId }: { tourId: string }) {
           </button>
         </div>
       </div>
-      <p role="status" className="save-status">
+      <p role="status" aria-label="Draft save status" className="save-status">
         {draft.status === "saving"
           ? "Saving the submitted changes…"
           : draft.dirty
@@ -282,8 +298,9 @@ function Editor({ tourId }: { tourId: string }) {
       {blocker.state === "blocked" && (
         <div className="notice" role="alertdialog" aria-label="Unsaved changes">
           <p>
-            You have unsaved changes. Stay here to save them, or leave with a
-            recovery copy in this tab.
+            You have unfinished changes or an upload. Leaving cancels any
+            selected file. Saved recovery covers text and photo references. Stay
+            here to save, or leave with a recovery copy in this tab.
           </p>
           <button onClick={() => blocker.reset()}>Stay and edit</button>{" "}
           <button onClick={() => blocker.proceed()}>Leave page</button>
@@ -294,17 +311,47 @@ function Editor({ tourId }: { tourId: string }) {
           content={content}
           selectedCheckpointId={selected || checkpoint?.id || ""}
           onSelect={setSelected}
+          map={
+            <CheckpointMap
+              checkpoints={content.checkpoints}
+              selectedCheckpointId={checkpoint?.id ?? null}
+              mode="viewer"
+              onSelect={setSelected}
+            />
+          }
+          renderPhotos={(c) => (
+            <PhotoGallery
+              photos={c.photos}
+              scope={{ mode: "author", tourId }}
+            />
+          )}
         />
       ) : (
         <div className="editor-layout">
           <aside className="editor-guide">
-            <CheckpointList
+            <fieldset className="checkpoint-navigation" disabled={uploading}>
+              <CheckpointList
+                checkpoints={content.checkpoints}
+                selectedId={checkpoint?.id ?? null}
+                onSelect={setSelected}
+                onAdd={addCheckpoint}
+                onMove={moveCheckpoint}
+                onRemove={removeCheckpoint}
+              />
+            </fieldset>
+            <CheckpointMap
               checkpoints={content.checkpoints}
-              selectedId={checkpoint?.id ?? null}
-              onSelect={setSelected}
-              onAdd={addCheckpoint}
-              onMove={moveCheckpoint}
-              onRemove={removeCheckpoint}
+              selectedCheckpointId={checkpoint?.id ?? null}
+              mode="author"
+              onSelect={(id) => {
+                if (!uploading) setSelected(id);
+              }}
+              onPositionChange={(id, position) =>
+                draft.updateCoordinates(id, {
+                  lat: String(position.lat),
+                  lng: String(position.lng),
+                })
+              }
             />
           </aside>
           <div className="editor-form">
@@ -336,22 +383,42 @@ function Editor({ tourId }: { tourId: string }) {
               </label>
             </fieldset>
             {checkpoint ? (
-              <CheckpointFields
-                key={checkpoint.id + ":" + draft.draft?.revision}
-                checkpoint={checkpoint}
-                input={draft.inputs[checkpoint.id]}
-                onCoordinatesChange={(input) =>
-                  draft.updateCoordinates(checkpoint.id, input)
-                }
-                onChange={(c) =>
-                  draft.updateContent({
-                    ...content,
-                    checkpoints: content.checkpoints.map((existing) =>
-                      existing.id === c.id ? c : existing,
-                    ),
-                  })
-                }
-              />
+              <>
+                <CheckpointFields
+                  key={"fields:" + checkpoint.id}
+                  checkpoint={checkpoint}
+                  input={draft.inputs[checkpoint.id]}
+                  onCoordinatesChange={(input) =>
+                    draft.updateCoordinates(checkpoint.id, input)
+                  }
+                  onChange={(c) =>
+                    draft.updateContent({
+                      ...content,
+                      checkpoints: content.checkpoints.map((existing) =>
+                        existing.id === c.id ? c : existing,
+                      ),
+                    })
+                  }
+                />
+                <PhotoPicker
+                  key={checkpoint.id}
+                  tourId={tourId}
+                  checkpoint={checkpoint}
+                  onUploaded={draft.appendPhoto}
+                  onBusyChange={setUploading}
+                  disabled={
+                    draft.status === "saving" || draft.status === "conflict"
+                  }
+                  onChange={(photos) =>
+                    draft.updateContent({
+                      ...content,
+                      checkpoints: content.checkpoints.map((c) =>
+                        c.id === checkpoint.id ? { ...c, photos } : c,
+                      ),
+                    })
+                  }
+                />
+              </>
             ) : (
               <p className="muted">
                 Select or add a checkpoint to edit its details.

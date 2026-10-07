@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import type { Publication } from "../../domain/tour";
 import { getPublicTour } from "../tours/api";
 import { TourView } from "./TourView";
+import { CheckpointMap } from "../maps/CheckpointMap";
+import { PhotoGallery } from "../media/PhotoGallery";
 export function PublicTourPage() {
   const { shareId = "" } = useParams();
   return <PublicTour key={shareId} shareId={shareId} />;
@@ -69,6 +71,24 @@ function PublicTour({ shareId }: { shareId: string }) {
         content={publication.content}
         selectedCheckpointId={selected}
         onSelect={setSelected}
+        map={
+          <CheckpointMap
+            checkpoints={publication.content.checkpoints}
+            selectedCheckpointId={selected}
+            mode="viewer"
+            onSelect={setSelected}
+          />
+        }
+        renderPhotos={(c) => (
+          <PhotoGallery
+            photos={c.photos}
+            scope={{
+              mode: "public",
+              shareId: publication.shareId,
+              revision: publication.revision,
+            }}
+          />
+        )}
       />
     )
   );

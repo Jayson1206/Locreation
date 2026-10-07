@@ -1,0 +1,6 @@
+project_id = "FYP"
+
+[functions.upload-photo]
+verify_jwt = false
+[functions.sign-photos]
+verify_jwt = false

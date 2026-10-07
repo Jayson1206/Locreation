@@ -4,6 +4,8 @@ export default ts.config(
   {
     ignores: [
       "dist/**",
+      ".private/**",
+      "test-results/**",
       "node_modules/**",
       ".superpowers/**",
       ".impeccable/**",
