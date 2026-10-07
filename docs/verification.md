@@ -68,3 +68,11 @@ Final checks: 55 app unit/UI tests passed, including two new direct-selection/na
 Full hosted browser rerun: 17 passed, one intentional skip of the tablet scenario in the duplicate narrow project, zero failed. Coverage includes desktop/narrow navigation, native chooser, tablet width/no overflow, content before map, photos, attribution, denied GPS, map/photo failure, deep-link reload and signed-out author guard. Browser viewport inspection covered 1366px desktop, 768px tablet and 390px phone; this is not a new physical-device test. A temporary long fixture title was restored without saving. Existing author data was preserved.
 
 Design deployment: https://a3d3b9f7.fyp-educational-tours.pages.dev, serving https://fyp-educational-tours.pages.dev. App bundle index-CryWyrqy.js, stylesheet index-CArvWOak.css. The stable-origin hosted editor visibly loaded the new app bundle, saved status and grouped layout. Screenshot: ignored .private/evidence/clean-green-editor.png. Viewport override reset. The existing large-bundle warning remains; no performance benchmark was run.
+
+## Signed-in account label, 7 October 2026
+
+Added a shared-header email label from the existing auth session. No additional profile request, auth scope or backend setting is introduced. The label updates on sign-in/account changes and disappears on sign-out. The new regression reproduced the missing indicator before implementation, then passed account A/account B/sign-out transitions.
+
+Final checks: 56 app tests, lint, TypeScript and production build passed. Six affected hosted public-viewer checks passed, covering signed-out author redirects, public reload and missing links on desktop and narrow screens. The remaining map/photo suite was not rerun for this header-only update. Real signed-in Chrome sessions displayed the account label locally and on the hosted dashboard. Desktop and measured 390px phone layout inspected with no phone horizontal overflow; viewport reset. No new physical-device test.
+
+Current deployment: https://2a6f9b73.fyp-educational-tours.pages.dev, serving the stable origin. App bundle index-DF1EfAw3.js, stylesheet index-CGKKZqEb.css. Live bundle verified in the DOM. Private screenshot: .private/evidence/account-label.png. Existing bundle-size warning remains.

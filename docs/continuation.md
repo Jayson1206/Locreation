@@ -38,3 +38,9 @@ Final deployed artifact: 9290b55f, app bundle index-DfRhvQ7f.js. All14 hosted ch
 The user approved and received the clean green workspace on 7 October 2026. Current deployment a3d3b9f7 supersedes 9290b55f; app bundle index-CryWyrqy.js and stylesheet index-CArvWOak.css. Dashboard, editor and learner layouts are updated. Tablet/phone readers use a native checkpoint chooser with content before the map. Author fields are grouped, photos paired with metadata, actual save/publication states retained, and long titles excluded from the sticky toolbar.
 
 Verification: 55 app tests, lint/typecheck/build and 17 hosted desktop/narrow/tablet browser checks passed. One duplicate tablet run is intentionally skipped. Design detector clean; independent source findings resolved. No new physical-phone report, backend change, auth setting, data cleanup or paid service occurred. All checkpoints remain accessible. See DESIGN.md and verification.md. No scheduled follow-up is active.
+
+## Current account-label release
+
+On 7 October 2026, the user requested a visible account identity. Shared header now shows "Signed in as" plus the current session email, including a full-width phone row. It follows auth changes and clears on sign-out. No backend/auth setting or scope changed.
+
+Current deployment 2a6f9b73 supersedes a3d3b9f7; app index-DF1EfAw3.js and stylesheet index-CGKKZqEb.css. Verification: 56 app tests, lint/typecheck/build and six affected hosted desktop/narrow public-viewer checks passed. Actual signed-in hosted label and phone viewport verified. No new physical-phone report or data changes.

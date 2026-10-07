@@ -1,5 +1,7 @@
 import { Link, Outlet } from "react-router-dom";
+import { useAuth } from "../features/auth/auth-context";
 export function App() {
+  const { user, status } = useAuth();
   return (
     <>
       <a className="skip-link" href="#main">
@@ -26,6 +28,12 @@ export function App() {
           </svg>
           Educational tours
         </Link>
+        {status === "signedIn" && user && (
+          <p className="signed-in-account">
+            <span>Signed in as</span>
+            <strong>{user.email || "Google account"}</strong>
+          </p>
+        )}
         <Link className="header-action" to="/author">
           My tours
         </Link>

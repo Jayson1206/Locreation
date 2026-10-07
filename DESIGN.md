@@ -13,3 +13,5 @@ The editor groups overview, checkpoint details, location guidance, learning cont
 Desktop learners see the checkpoint list and map beside their reading panel. At tablet and phone widths, a native checkpoint chooser precedes the reading panel, with the map afterwards. Start/Finish and the selected checkpoint number are visible; Previous/Next remains optional guidance. Permission and map/photo failures never gate text or checkpoint selection.
 
 No decorative stock photos, fake maps, invented claims or arbitrary progress scores. Preserve map attribution and the provider logo. AI assistance and image matching remain outside this interface.
+
+The shared header shows "Signed in as" and the current session email. It updates with auth events and disappears when signed out. The phone header puts the full email on its own row and wraps long addresses.
