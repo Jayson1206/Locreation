@@ -25,10 +25,10 @@ Verified private application backup .private/backups/2026-10-07-release: ten tou
 
 Safe reports .private/foreign-report.json and .private/concurrency-report.json. tests/hosted contains the temporary verification page source; it is omitted from the final deployment. test:hosted validates reports, rather than executing new requests.
 
-Keep public smoke fixtures and the user's phone-authored tour/photos. Optional deletion of the latest three text-only race fixtures awaits authorization; no cleanup was executed. The cleanup tool verifies exact run/title/UUID and refuses media/renamed tours. Failed backups have no complete manifest.
+Keep public smoke fixtures and the user's phone-authored tour/photos. The user authorized deletion of the latest three text-only race fixtures, and cleanup completed. All other backed-up tours and all photo records remain. The cleanup tool verifies exact run/title/UUID and refuses media/renamed tours. Failed backups have no complete manifest.
 
 ## Future work
 
 The manual prototype is ready to use. No wake, monitor, keep-alive or recurring work is scheduled. Inspect current git status/docs before changes. Agree a separate scope before AI or image matching. Read operations.md before demonstrations, migration synchronization, cleanup or restore. Free quota/inactivity and large browser bundles remain practical limits.
 
-Final deployed artifact: 9290b55f, app bundle index-DfRhvQ7f.js. All14 hosted checks passed after removing the temporary harness. Built credential-value scan clean; upload-photo/sign-photos are the only active functions. Map layout visually checked at measured390px and desktop, pins clear controls. Viewport reset. Cleanup remains pending; no data deleted.
+Final deployed artifact: 9290b55f, app bundle index-DfRhvQ7f.js. All14 hosted checks passed after removing the temporary harness. Built credential-value scan clean; upload-photo/sign-photos are the only active functions. Map layout visually checked at measured390px and desktop, pins clear controls. Viewport reset. Authorized cleanup removed only those three text-only race fixtures; seven backed-up tours and all three photo records remain.

@@ -38,7 +38,7 @@ Independent whole-branch review found missing media/maps in direct preview and f
 
 ## Limits and maintenance
 
-No actual 15-minute URL expiry wait, full hosted restore, broad load test or forced quota exhaustion. Initial manually applied SQL left migration history absent; verify/repair it before db push, without resetting/replaying schema creation. Free services may pause/reach quotas. Unreferenced ready photos are retained until draft/publication reconciliation. No Git remote/push/PR exists. Optional test cleanup is pending user authorization; no tours or photos were deleted. No pause or scheduled continuation is active.
+No actual 15-minute URL expiry wait, full hosted restore, broad load test or forced quota exhaustion. Initial manually applied SQL left migration history absent; verify/repair it before db push, without resetting/replaying schema creation. Free services may pause/reach quotas. Unreferenced ready photos are retained until draft/publication reconciliation. No Git remote/push/PR exists. The user authorized deleting the latest three recorded text-only race fixtures. Cleanup completed; every other backed-up tour and all photo records were verified present. No pause or scheduled continuation is active.
 
 See setup.md and operations.md for configuration, deployment, quotas, backups and scoped cleanup. Historical text-only results have been superseded by these media/map results.
 
