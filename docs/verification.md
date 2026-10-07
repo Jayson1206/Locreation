@@ -1,73 +1,60 @@
 # Verification evidence
 
-Status: paused at the user's explicit request on 7 October 2026 (Asia/Kuala_Lumpur) after hosted text-workflow verification. The public website is deployed. One author's hosted Google sign-in/session reload and the existing three-checkpoint tour's save, preview, publication update, unpublish and republish are verified on build `f7e804f`. Six signed-out hosted smoke checks passed earlier. Photos and maps remain unimplemented; full release unfinished. Resume only on user request, with no scheduled wake or monitoring.
+Release checks on 7 October 2026, Asia/Kuala_Lumpur. Live frontend: https://fyp-educational-tours.pages.dev. Backend: Supabase uxyejxmhhtwalfhqzuac. The manual prototype includes Google author sign-in, photos, maps, private preview, publication and unrestricted learner viewing. AI assistance and checkpoint image matching are intentionally absent.
 
-## Automated checks executed, 6 October 2026
+## Automated checks
 
-- 34 unit/UI tests passed: content validation, unrestricted checkpoint selection, plain-text rendering, auth errors/return paths, delayed saves, explicit saving, private preview and recovery.
-- Four local PostgreSQL integration tests passed using PGlite: ownership, direct-write denial, invalid-payload rollback, revision conflicts, stable snapshots, private edits and unpublish/republish.
-- Lint, TypeScript checking and production build passed on the implementation at `a6afc46`. The build reports a large-bundle warning (approximately 648 kB uncompressed); route splitting remains pending.
-- npm audit reported zero vulnerabilities after overrides for MapLibre 6.4.1 and Sharp 0.35.5. MapTiler SDK integration is still pending; the override has not been verified through a real map.
+- 53 app unit/UI tests passed: validation, auth/recovery, checkpoint order, asynchronous saves, upload state, image bounds, map lifecycle/fallback and complete private preview.
+- Eight PostgreSQL tests passed using PGlite and all five migrations: ownership, direct-write denial, rollback, revisions, publication isolation, media claims/membership and PT409 conflicts.
+- Ten Deno Edge tests passed for image validation/processing and upload cleanup/finalization.
+- Six local report-validator tests passed after four reproduced missing/invalid/future timestamp and incomplete/duplicate check-set defects. Reports now require the exact expected successful checks and a valid execution time within the past 24 hours.
+- Lint, typecheck and production build passed. Large-bundle warning remains; no performance/load benchmark is claimed. npm audit: zero known vulnerabilities.
+- 14 hosted Chromium checks passed at 1440px and 390px: signed-out author guard, public deep-link reload, missing tours, noindex headers, no overflow, actual photo dimensions, map markers/attribution, direct final-checkpoint access, denied GPS, blocked map requests and photo-signing failure. Injected failures do not establish actual provider outage or exhausted quota.
 
-## Live checks executed, 6 to 7 October 2026
+## Live hosted workflow
 
-Environment: Chrome on Windows, frontend at `http://127.0.0.1:5173`, real Supabase project `uxyejxmhhtwalfhqzuac`.
+Chrome on Windows, real frontend and Supabase:
 
-- Google OAuth completed with one real account selected by the user. The author dashboard loaded and the session survived a page reload.
-- Created an explicitly fictional test tour; saved title, introduction, checkpoint guidance, coordinates (0,0), explanation and optional activity.
-- Reloaded and confirmed saved fields came back from Supabase.
-- Published and opened the tour through a separate `http://localhost:5173` origin. That origin first redirected /author to sign-in, confirming it had no author session; its public tour route then loaded the checkpoint.
-- Saved private explanation changes. Reloading the learner page still showed the old published explanation.
-- Published updates to the same share ID. The already-open learner retained the old snapshot; reloading displayed the new version.
-- Unpublished: the already-open snapshot remained readable, but reload showed tour unavailable.
-- Republished: the same link loaded the tour again.
-- Anonymous REST calls: unknown public share returned HTTP 200/null; raw draft table and get_draft RPC returned permission denied (401).
+- Google sign-in and session reload passed. Created a new hosted text draft and reloaded saved content.
+- Authored a separate three-checkpoint photo/map fixture. The user selected the rotated GPS-bearing test JPEG. The processed photo loaded at 20 by 40 pixels with corrected orientation. Purpose/caption edits survived reload; a real canvas click placed a pin whose coordinates survived saving.
+- Private preview includes map, photos and text. Private edits stayed absent from the learner snapshot until Publish updates.
+- Updates retained the same share link. An open learner retained its old snapshot until reload. Unpublish made reload unavailable; republish restored the same link. Direct final-checkpoint access succeeded without GPS.
+- A second real Google account, selected by the user, had no tours from the first author and saw Draft unavailable on the foreign editor. Five direct requests denied foreign read/save/publish/unpublish and author-photo signing. Safe report: ignored .private/foreign-report.json.
+- Four real overlapping HTTP checks passed: save/save, save/publish, publish/unpublish and two requests in flight concurrently. Safe report: ignored .private/concurrency-report.json. No distinct backend connection IDs or every possible lock ordering were measured. test:hosted validates saved reports; it does not execute new network requests.
 
-These are live backend checks with a local frontend. They do **not** establish public web hosting, another physical device, a second Google identity or simultaneous requests over separate database connections.
+Two original save/save runs timed out using logical-conflict SQLSTATE40001. A regression reproduced the wrong status. Migration005 changes four functions to PT409 while preserving messages/locking. Deployed definitions were checked; overlapping requests then completed. This fits Supabase's documented PostgREST retry issue; exact project gateway version/retry logs were not observed.
 
-## Review and layout evidence
+## User-reported actual phone
 
-An independent read-only foundation review found three recovery defects. Each was reproduced with a failing regression, then fixed: original recovery revision now survives repeated reloads; invalid coordinate recovery retains text; raw partial coordinate input survives preview and is included in dirty tracking. The nine targeted recovery/editor/reducer tests passed after the fix; the full 34-test UI/unit suite then passed. No whole-release review is claimed.
+The user reported that public photo, map and text worked on their phone. They also opened authoring, found their own location, added/pinned a checkpoint, entered test titles/descriptions and uploaded a dog photo. Device/browser details were not supplied. Phone save/reload, publish, marker drag and denied GPS were not explicitly reported. Keep these limits distinct from browser viewport evidence. Preserve the user's tour/photo.
 
-Desktop author and learner screens were visually inspected. Sign-in was also checked at an actual measured 390px viewport without horizontal overflow. A later attempted 390px override for author/learner pages still measured 1440px, so those captures are **desktop evidence only**. The resumed-run evidence below records subsequent measured narrow author/learner checks. Actual-phone checks remain pending.
+## Image processing, backup and review
 
-Local screenshots are in ignored `.private/evidence/`. Fictional test IDs are recorded in `.private/test-fixtures.json`.
+A temporary hosted WASM spike passed eight fixture outcomes covering JPEG/PNG/WebP, transparency, rotated EXIF/GPS, near-limit/detailed photos, and animated/over-dimension rejection. The spike function was deleted. Production upload-photo/sign-photos enforce explicit authorization. Browser source limit: 10MB, 40 megapixels and 20,000 pixels per dimension; processed output: JPEG, 1600 per dimension, 2.56 megapixels and two million bytes. Original photos are not retained. Full binary HEIC, Edge CPU/memory profiling and exhaustion were not tested.
 
-## Not yet verified or implemented
+Verified private backup .private/backups/2026-10-07-release: ten tours, 24 checkpoints, five publications, three media records and three ready JPEGs. Source consistency, independently re-downloaded sample hash, all file hashes and local PGlite application-data reconstruction passed. Auth/Google secrets are excluded. No hosted restore was performed.
 
-- Hosted new-tour creation. Hosted Google sign-in/session reload and the existing-tour save, private preview and publication lifecycle are verified below; this does not complete all Task 1 to 4 acceptance checks.
-- A second real author, foreign-owner hosted API checks and real network concurrency.
-- Photos, server image processing and map guidance. Multiple-checkpoint text editing is implemented, locally live-tested and has the existing-tour hosted evidence below.
-- Full hosted author/editor layout and actual-phone sign-in, upload, GPS and viewing. Narrow local author/learner layout and hosted signed-out viewer/sign-in screens have browser viewport evidence below.
-- Backup/restore, scoped fixture cleanup, quota/resource failures and final-release verification.
-- Cross-device sign-in remains pending. Hosted Google return URLs and Google-only backend providers are verified.
+Independent whole-branch review found missing media/maps in direct preview and field remount/focus loss during delayed save. Both received RED-to-GREEN regressions. The temporary live harness's HTTP204 parsing was fixed before successful checks. Final operations review found the report-validator defects recorded above. Source review and runtime evidence are separate.
 
-## Resumed run, 7 October 2026
+## Limits and maintenance
 
-- 42 app tests and four local PostgreSQL integration tests passed, with lint, TypeScript checking and production build. New regressions cover checkpoint addition, confirmed removal, stable identity/order, unsaved coordinate retention when switching, empty-tour restart, delayed-save reordering, the 100-checkpoint boundary and internal navigation recovery. Three missing controls and one selection defect were reproduced before their implementation/fix.
-- Real backend: created a separate fictional three-checkpoint tour, filled text/coordinates/activity, moved point 3 to the beginning, saved and reloaded. The complete order returned as 3/1/2. Published it to a separate stable share and opened it on the learner origin. The learner jumped directly to the final checkpoint and read its explanation without GPS permission.
-- Author and learner viewport measurements: window width390, document client375, scroll375, no horizontal overflow. Screenshots in .private/evidence. These establish narrow browser layout only. Full-page capture timed out once; viewport capture succeeded.
-- Supabase provider dashboard saved and showed Email Disabled and Google Enabled. Other providers and anonymous sign-ins are disabled.
-- Cloudflare Free account ready; existing Pages project `fyp-educational-tours` deployed successfully by Wrangler direct upload with branch `main`, build `f7e804f`. Stable website https://fyp-educational-tours.pages.dev; deployment https://c90ce2e8.fyp-educational-tours.pages.dev. The initial authorization callback failed because Wrangler's local receiver expired after 120 seconds. A fresh same-scope login succeeded. The earlier dashboard upload was blocked by the extension's file-URL permission; no extension permission change was needed for CLI deployment.
-- Hosted smoke run: `FYP_E2E_URL=https://fyp-educational-tours.pages.dev`, `FYP_E2E_SHARE_ID=deaf3e57-bc69-4bf6-8487-22dd982618be`, `npm.cmd run test:e2e`, 6/6 passed against the real hosted site and Supabase. Fresh signed-out contexts verified the author route guard, the published single-checkpoint tour and deep-link reload, an unavailable link, noindex response headers and no horizontal overflow at desktop and 390px. The fixture cannot establish jumping over intermediate checkpoints. Configuration failure and test discovery also passed their earlier checks.
-- Separate manual hosted learner check: Chrome opened `https://fyp-educational-tours.pages.dev/t/64e15229-9abe-4a54-a4b1-9bab2910c1b0`, loaded the three-point route and clicked `3 Example point 2 Finish` directly from the start. The article showed Example point 2 and `3 of 3`. This verifies direct selection of the final checkpoint on the real hosted site; it is separate from the six automated single-checkpoint checks.
-- The user approved the exact hosted settings. Supabase Site URL `https://fyp-educational-tours.pages.dev` was saved and verified after reload; exact callback `https://fyp-educational-tours.pages.dev/auth/callback` was added while keeping both local callbacks. Existing Google client FYP Tours Web's hosted origin was saved as URIs 2 and verified by reopening the client, preserving its localhost origin and Supabase redirect.
-- Hosted `/author` redirected to sign-in, and Continue with Google reached the real Google account chooser. The user then selected the same real test author; successful hosted authentication and publication checks are recorded in the following section. No physical-phone, second-author or real network concurrency result is claimed.
-- Two fictional tours remain in the scoped .private/test-fixtures.json manifest. Neither fixture cleanup nor a physical-phone check has run.
+No actual 15-minute URL expiry wait, full hosted restore, broad load test or forced quota exhaustion. Initial manually applied SQL left migration history absent; verify/repair it before db push, without resetting/replaying schema creation. Free services may pause/reach quotas. Unreferenced ready photos are retained until draft/publication reconciliation. No Git remote/push/PR exists. Optional test cleanup is pending user authorization; no tours or photos were deleted. No pause or scheduled continuation is active.
 
-## Hosted author/publication checks, 7 October 2026 MYT
+See setup.md and operations.md for configuration, deployment, quotas, backups and scoped cleanup. Historical text-only results have been superseded by these media/map results.
 
-Environment: Chrome on Windows, https://fyp-educational-tours.pages.dev, deployed build `f7e804f`, real Supabase project `uxyejxmhhtwalfhqzuac`. Existing fixture `[Test] Three checkpoints`, share ID `64e15229-9abe-4a54-a4b1-9bab2910c1b0`.
+## Final deployment
 
-- The user selected the same Google author. The hosted dashboard loaded the two owned test tours, and reload preserved the session. The existing three-checkpoint editor loaded.
-- Appended `Hosted authoring verified on 7 October 2026.` to point 3's explanation. Save draft reported Draft saved; reload retained the exact added value. Private preview displayed the saved marker.
-- Refreshed the public tour before publishing: it retained the old explanation and did not expose the new private marker.
-- Publish updates reported success and retained the same share link. The already-open learner retained its old snapshot; refresh displayed the published marker.
-- An independent anonymous REST request using only the public apikey, without an author bearer/session, returned HTTP 200 with three checkpoints and the published marker.
-- Unpublished through the specific fixture confirmation. The draft remained unchanged and the already-open learner retained its text; refreshing the learner showed unavailable.
-- Republished at the same share link. Refresh loaded the route, and directly selecting the final Example point 2 from the first checkpoint succeeded.
-- Hosted author editor and learner each measured viewport 390, document client 375 and scroll 375, without horizontal overflow. The first author viewport attempt measured 1920 and is not narrow evidence; retargeting the active hosted tab through normal navigation produced the 390px result. Fresh captures after rendering were visually inspected: `.private/evidence/hosted-editor-narrow.png` shows hosted editor controls, and `.private/evidence/hosted-learner-narrow.png` shows final Example point 2 selected. The viewport was reset afterward. This establishes browser layout evidence only, not actual-phone verification.
+Final clean deployment: https://9290b55f.fyp-educational-tours.pages.dev, serving the stable origin. App bundle index-DfRhvQ7f.js. The final hosted rerun passed all 14 checks. Built assets contained no privileged credential values; the Supabase SDK's literal secret-key prefix check is library code, not a credential. The temporary harness path now serves the app's Page not found screen on a fresh request. Only upload-photo and sign-photos remain active. A stale browser-cached harness page was observed once, then a fresh request confirmed removal.
 
-Hosted evidence paths: `.private/evidence/hosted-author-publish.png`, `.private/evidence/hosted-published-edit.png`, `.private/evidence/hosted-learner-final.png`.
+Final desktop and measured 390px screens were visually inspected. Map pins clear zoom controls/logo/attribution after Fit checkpoints. Narrow document client/scroll widths were both375 with viewport390; no overflow. Viewport reset. Screenshot: ignored .private/evidence/final-release.png.
 
-This sequence verifies live hosted save/preview/update/unpublish/republish on an existing tour. It does not verify hosted new-tour creation, a second Google author, an actual phone, photos, maps or real concurrent network requests. The six signed-out automated smoke checks listed above ran earlier; they were not rerun for this sequence. No blanket completion of Tasks 1 to 4 or the full release is claimed.
+| Requirement | Evidence/status |
+|---|---|
+| Google-only authors and private ownership | Real author sessions, second-account editor denial and five foreign API checks |
+| Manual text/photos/map pins and private preview | Hosted fixture authoring/save/reload/preview; image and map tests |
+| Start/finish and free checkpoint access | Three-checkpoint direct final selection; one-checkpoint fixture; no GPS gates |
+| Stable publication and private edits | Live update/isolation/unpublish/republish; overlapping HTTP atomic results |
+| Map/GPS/photo failure access | Hosted browser-injected failure tests; actual-phone successful GPS reported |
+| Phone use | User-reported viewing, location/pin/photo; phone save/reload/publish not explicitly confirmed |
+| Free hosted services and operability | Deployed stable URL, verified application backup, operations/restore boundaries |
+| AI and image matching deferred | Absent from this release by approved scope |

@@ -1,57 +1,34 @@
 # Implementation handover: 7 October 2026
 
-Paused at the user's explicit request on 7 October 2026 after hosted text-workflow verification. The public website is deployed at https://fyp-educational-tours.pages.dev. Hosted Google sign-in, session reload and the existing three-checkpoint tour's save, preview, publication update, unpublish and republish are now verified on build `f7e804f`. Six signed-out hosted smoke checks passed earlier. Photos and map pin features remain unimplemented, and the full prototype is unfinished. The user intends to resume tomorrow; resume only when requested. No scheduled continuation, wake or monitoring exists.
+The manual prototype is hosted at https://fyp-educational-tours.pages.dev. Google authors can create tours/checkpoints, upload photos, place map pins, save, privately preview and publish stable learner links. Every checkpoint stays available without GPS or order restrictions. AI assistance and image matching are outside this release.
 
-## Work location and branch
+Work location: C:\Users\User\Downloads\Github\FinalYearProject, branch feat/manual-tour-website. Preserve user commit 6f66ca4 and the separate old Fieldnotes repo. No remote/push/PR exists. No card, billing or paid trial was enabled.
 
-All project work is in `C:\Users\User\Downloads\Github\FinalYearProject`, branch `feat/manual-tour-website`.
+## Services
 
-Preserve the two pre-existing deleted 5 October planning files. They were not staged. No Git remote or push is configured. Do not restore the old Fieldnotes implementation or build a second nested app.
+- Cloudflare Free Pages fyp-educational-tours; account d581435d0ddfdebd2694583b1007d369. Authorized Wrangler direct uploads.
+- Supabase uxyejxmhhtwalfhqzuac, Seoul. Google-only auth, private tour-photos, production upload-photo/sign-photos. Temporary media-spike deleted.
+- Google project solid-pact-510815-p1, FYP Educational Tours, client FYP Tours Web. User entered its secret directly into Supabase; never collect it in chat/repo.
+- Hosted Site URL/callback use fyp-educational-tours.pages.dev; approved localhost/127.0.0.1:5173 callbacks remain.
+- MapTiler Free key FYP Educational Tours, restricted to hosted origin/localhost/127.0.0.1. Direct MapLibre 6.4.1 uses API requests; preserve attribution/logo.
+- Ignored .env.local contains browser-public configuration only; auth sessions stay outside tracked source.
 
-## Services configured
+All five migrations are applied. Migration history is absent after initial manual SQL: verify/repair before db push. Do not reset live data. Migration005 uses PT409 logical conflicts; custom 40001 caused request timeouts.
 
-- Supabase project `uxyejxmhhtwalfhqzuac`, dashboard https://supabase.com/dashboard/project/uxyejxmhhtwalfhqzuac.
-- Google project `solid-pact-510815-p1`, FYP Educational Tours, OAuth client FYP Tours Web.
-- User entered the Google client secret directly into Supabase. Never request it in chat or store it in the repository.
-- Google callback: `https://uxyejxmhhtwalfhqzuac.supabase.co/auth/v1/callback`.
-- Supabase Site URL is `https://fyp-educational-tours.pages.dev`, verified after reload. Allowed app callbacks include `https://fyp-educational-tours.pages.dev/auth/callback` and both retained local URLs: `http://127.0.0.1:5173/auth/callback` and `http://localhost:5173/auth/callback`.
-- The user approved the exact hosted settings. Existing Google client FYP Tours Web now has the hosted origin as URIs 2, verified by reopening the client after save. Its localhost origin and Supabase callback remain configured.
-- Google-only backend configuration verified: Email Disabled, Google Enabled; other providers and anonymous sign-ins disabled.
-- The user selected the same real Google author for the hosted app. The dashboard loaded the two owned test tours, and reload preserved the hosted session. This is one identity, not a second-author verification.
-- Migrations 202610060001, 202610060002 and 202610060003 were applied through the SQL editor. Repair migration history before CLI db push; do not blindly repeat CREATE TABLE or reset data. The media migration must use version 004 or higher.
-- Ignored .env.local contains only public app configuration. No service-role or management token was collected. MapTiler remains unconfigured.
-- User created/signed into Cloudflare Free. Account ID `d581435d0ddfdebd2694583b1007d369`. Existing Pages project `fyp-educational-tours` now serves https://fyp-educational-tours.pages.dev. Build `f7e804f` was deployed by Wrangler direct upload with branch `main`; deployment URL https://c90ce2e8.fyp-educational-tours.pages.dev. This was a direct upload, not a Git push.
-- Wrangler's limited OAuth callback initially failed because its local receiver expired after 120 seconds. A fresh login with the same account:read, user:read and pages:write scope plus Wrangler's offline access succeeded. The earlier dashboard upload failed because the extension's file-URL permission was off; no extension permission change was needed for the successful CLI deployment. Do not reuse expired callback codes.
-- No card, paid trial or billing was enabled.
+## Evidence and artifacts
 
-## Current implementation
+53 app, eight PGlite, ten Deno, six report-validator and 14 hosted Chromium checks passed, plus lint/typecheck/build and audit 0. See verification.md for precise boundaries.
 
-Google sign-in, owned dashboard, multiple-checkpoint editor, add/remove confirmation/reorder, explicit saves, coordinate validation/recovery, private preview, publish/update/unpublish, stable links and unrestricted learner navigation.
+Hosted create/save/reload/preview/photo/map/publication lifecycle passed. Second real Google account cannot access foreign drafts or media. Real overlapping HTTP checks passed. User reported phone viewing and phone-author GPS/pin/photo; phone save/reload/publish was not explicitly reported.
 
-Photos and map pin placement are not implemented. Numeric coordinate fields are temporary scaffolding.
+Verified private application backup .private/backups/2026-10-07-release: ten tours, 24 checkpoints, five publications, three media rows/JPEGs. Source consistency, independent sample hash and local reconstruction passed; hosted Auth/Storage restore not exercised. Authored coordinates/content make this private.
 
-All 42 app tests, four PostgreSQL integration tests, lint and the production build pass. A build-size warning remains. Live local-frontend/real-Supabase checks verified three complete checkpoints reordered 3/1/2, saved, reloaded, published and freely viewed. Local author and learner viewport checks measured 390px with no horizontal overflow. These local checks do not establish an actual phone or hosted authoring.
+Safe reports .private/foreign-report.json and .private/concurrency-report.json. tests/hosted contains the temporary verification page source; it is omitted from the final deployment. test:hosted validates reports, rather than executing new requests.
 
-The hosted smoke harness is in playwright.config.ts and tests/e2e/public-viewer.spec.ts. Earlier on 7 October 2026, `npm.cmd run test:e2e` with `FYP_E2E_URL=https://fyp-educational-tours.pages.dev` and `FYP_E2E_SHARE_ID=deaf3e57-bc69-4bf6-8487-22dd982618be` passed 6/6 checks against the real hosted website and Supabase. It verifies the signed-out author guard, a published single-checkpoint tour and deep-link reload, an unavailable link, noindex headers and no horizontal overflow at desktop and 390px. It intentionally fails when required configuration is absent. These automated checks alone do not establish hosted Google sign-in, hosted saves, multiple-author access or a physical phone; the separate hosted author checks follow.
+Keep public smoke fixtures and the user's phone-authored tour/photos. Optional deletion of the latest three text-only race fixtures awaits authorization; no cleanup was executed. The cleanup tool verifies exact run/title/UUID and refuses media/renamed tours. Failed backups have no complete manifest.
 
-Separate manual hosted learner check: Chrome opened `https://fyp-educational-tours.pages.dev/t/64e15229-9abe-4a54-a4b1-9bab2910c1b0`, loaded all three points and selected `3 Example point 2 Finish` directly from the start. The article showed Example point 2 and `3 of 3`. This establishes direct selection across the published three-checkpoint route, separately from the single-checkpoint automated fixture.
+## Future work
 
-Hosted author/publication check, 7 October 2026 MYT, build `f7e804f`: after the user selected the same Google author, the dashboard and existing `[Test] Three checkpoints` editor loaded. Appended `Hosted authoring verified on 7 October 2026.` to point 3's explanation. Save draft reported Draft saved, reload retained that exact value and private preview displayed it. Refreshing the public tour before publication still showed the old explanation. Publish updates succeeded at the same share link; an already-open learner retained the old snapshot until refresh, which showed the marker. An independent anonymous REST read using only the public apikey, without an author bearer/session, returned HTTP 200, three checkpoints and the published marker. Confirmed unpublish left the draft intact and the already-open learner readable, while reload showed unavailable. Republish restored the same link; reload and a direct jump from the first to final checkpoint succeeded.
+The manual prototype is ready to use. No wake, monitor, keep-alive or recurring work is scheduled. Inspect current git status/docs before changes. Agree a separate scope before AI or image matching. Read operations.md before demonstrations, migration synchronization, cleanup or restore. Free quota/inactivity and large browser bundles remain practical limits.
 
-This hosted check used an existing test tour. It does not establish hosted new-tour creation, a second author, an actual phone, photos, maps or real network races. It does not complete every Task 1 to 4 acceptance item. Hosted evidence paths are `.private/evidence/hosted-author-publish.png`, `.private/evidence/hosted-published-edit.png` and `.private/evidence/hosted-learner-final.png`.
-
-Hosted editor and learner viewport checks both measured width 390, client 375 and scroll 375, without horizontal overflow. An initial author attempt measured 1920 and is not narrow evidence; retargeting the active hosted tab through normal navigation produced the measured 390px result. Fresh captures after the screens rendered were visually inspected: `.private/evidence/hosted-editor-narrow.png` shows the hosted editor controls and `.private/evidence/hosted-learner-narrow.png` shows the final Example point 2 selected. The viewport was then reset. These are browser emulation checks, not a physical phone.
-
-The latest build archive is ignored `.private/fyp-website-build.zip`. Rebuild/repackage after code changes, before uploading.
-
-## Next steps
-
-Do not begin these steps while paused. Continue only after the user requests resume.
-
-1. Finish remaining foundation acceptance evidence: hosted new-tour creation and a second Google author's sign-in/direct ownership checks. Existing-tour hosted sign-in, save, preview and publication lifecycle are verified; do not repeat setup approval or label them pending. Keep credentials out of chat.
-2. Implement photos, then maps. Text-only multiple-checkpoint authoring is implemented; Task 6 remains partial until photo integration and complete hosted verification. Task 5 preflight identified exclusive upload claims, uncertain-finalization readback and a hosted no-Docker WASM deployment spike as requirements. See the execution ledger for official source links.
-3. Verify the complete hosted author-to-learner workflow including photos and map pins, publication isolation and map/GPS failure access.
-4. Complete two-author ownership/race checks, actual-phone checks, backups, operations and scoped cleanup.
-5. Final independent whole-branch review and Impeccable UI finish checks. Only the earlier foundation review is complete.
-
-Do not substitute mock data after backend failures or treat local/browser-emulated checks as hosted/physical-device evidence. Fictional fixtures and screenshots are in ignored .private paths. Both test tours remain published in the prototype backend; cleanup has not run.
+Final deployed artifact: 9290b55f, app bundle index-DfRhvQ7f.js. All14 hosted checks passed after removing the temporary harness. Built credential-value scan clean; upload-photo/sign-photos are the only active functions. Map layout visually checked at measured390px and desktop, pins clear controls. Viewport reset. Cleanup remains pending; no data deleted.

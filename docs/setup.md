@@ -1,30 +1,78 @@
 # Setup
 
-Project folder: `C:\Users\User\Downloads\Github\FinalYearProject`.
+Repository: C:\Users\User\Downloads\Github\FinalYearProject. Branch: feat/manual-tour-website.
 
-Install with `npm.cmd ci`, run `npm.cmd run dev`, build with `npm.cmd run build`.
+## Local application
 
-Copy `.env.example` to ignored `.env.local`. Use only public browser keys here. Never place a service-role key or Google client secret in a VITE variable.
+Use Node 24 and npm. Run npm.cmd ci, then npm.cmd run dev. The configured development origin is http://127.0.0.1:5173.
 
-Supabase project: `uxyejxmhhtwalfhqzuac` (fresh project supplied by the user). Local public configuration is present and Google OAuth is configured. Cloudflare Pages is deployed. Hosted Google return settings, one author's sign-in/session reload and the existing-tour save/publication lifecycle are verified. MapTiler remains unconfigured.
+.env.local is ignored and contains only VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY and VITE_MAPTILER_KEY. Follow .env.example for another checkout. Never place a service-role key, management token, Google secret or author session in browser configuration.
 
-Deployable output: `dist/`. Cloudflare Pages must use the SPA fallback (do not add a top-level 404.html). Free pages.dev address, no paid plan or card. Existing Pages project `fyp-educational-tours` serves https://fyp-educational-tours.pages.dev. On 7 October 2026, build `f7e804f` was deployed through Wrangler direct upload with branch `main`: https://c90ce2e8.fyp-educational-tours.pages.dev. Public deep-link reload and signed-out viewing passed hosted smoke checks.
+## Existing services
 
-Google OAuth redirect at Google: `https://uxyejxmhhtwalfhqzuac.supabase.co/auth/v1/callback`.
-Supabase saved app redirects: `http://localhost:5173/auth/callback`, `http://127.0.0.1:5173/auth/callback` and `https://fyp-educational-tours.pages.dev/auth/callback`. Site URL is `https://fyp-educational-tours.pages.dev`, verified after reload.
-The user approved these exact hosted settings. Existing Google client FYP Tours Web has `https://fyp-educational-tours.pages.dev` as URIs 2, verified by reopening the saved client. Its localhost origin and Supabase redirect were retained.
-Only Google is used by the application. User-owned Google client secret belongs in Supabase's provider settings, never this repository.
+- Website: https://fyp-educational-tours.pages.dev. Cloudflare Pages project fyp-educational-tours, Free, direct uploads.
+- Supabase: project uxyejxmhhtwalfhqzuac, https://supabase.com/dashboard/project/uxyejxmhhtwalfhqzuac.
+- Google Cloud: solid-pact-510815-p1, FYP Educational Tours. Web client FYP Tours Web.
+- MapTiler: Free account and public origin-restricted key named FYP Educational Tours. Allowed hosts: fyp-educational-tours.pages.dev, localhost and 127.0.0.1. No wildcards are allowed.
+- No card, paid plan or trial was enabled during this setup.
 
-Maps use MapTiler; configure the public key's allowed origins for the local and hosted app.
+Supabase Google provider holds the client secret entered directly by the user. Google is enabled; email, other providers and anonymous sign-ins are disabled. Learners do not create an anonymous auth account.
 
-No service setup or live authentication is implied by a passing local build.
+Google callback: https://uxyejxmhhtwalfhqzuac.supabase.co/auth/v1/callback.
+Supabase Site URL: https://fyp-educational-tours.pages.dev.
+Allowed app callbacks: https://fyp-educational-tours.pages.dev/auth/callback, http://127.0.0.1:5173/auth/callback and http://localhost:5173/auth/callback.
+The Google client has the hosted origin and retained local origin configured.
 
-## Setup progress, 7 October 2026
+## Database and photos
 
-Local and hosted callback settings above are saved. Google Cloud project ID is solid-pact-510815-p1. The user selected the same real Google author on the hosted app; its dashboard loaded the two owned test tours and retained the session after reload. On deployed build `f7e804f`, the existing three-checkpoint tour's save/reload, private preview, publication update, unpublish and republish passed live hosted checks. An anonymous public read returned the published three-checkpoint content without an author session. This does not establish hosted new-tour creation, a second author or an actual phone. Photos and map pin features remain unimplemented; MapTiler is unconfigured. See verification.md for the exact evidence and limits.
+Migrations001 to005 are applied. Versions001-003 were applied manually;004 and005 through the authorized CLI Management API query. The Supabase migration-history table has not been repaired. Do not run db push, reset or repeat CREATE TABLE blindly. Verify the live schema and repair the five applied versions before switching to CLI migration synchronization. For a separate empty project, apply all versioned files in order.
 
-Migrations 202610060001_core.sql, 202610060002_publication.sql and 202610060003_draft_read_lock.sql have been applied manually through the fresh project's SQL editor. Before the first CLI db push, link this exact project and reconcile migration history using Supabase migration repair for these three versions after verifying the schema. Do not re-run CREATE TABLE statements blindly, reset the project or delete data. No CLI management credential has been configured yet.
+Private bucket tour-photos accepts JPEGs at most 2,000,000 bytes. There are no browser Storage write/delete policies. Upload and signing use server credentials supplied by Supabase to Edge Functions, never retrieved into this checkout.
 
-Google-only backend providers are saved: email/phone/other providers disabled, Google enabled. Wrangler authorization recovered with a fresh same-scope login after the previous callback's local receiver expired after 120 seconds. The existing Pages project was then deployed successfully. The public build archive is ignored .private/fyp-website-build.zip. See continuation.md for the exact next step.
+Functions upload-photo and sign-photos explicitly verify author sessions or the exact live publication. verify_jwt=false is deliberate because publishable-key requests and public learners are handled inside the functions. Do not remove those explicit checks. The temporary media-spike endpoint has been deleted.
 
-Implementation paused at the user's request after the hosted text-workflow checks on 7 October 2026. Resume only on the user's request. No scheduled wake, continuation or monitoring exists; photos and maps have not been started.
+The user completed Supabase CLI login interactively. Deployment does not require collecting a database password or service key:
+
+```powershell
+npx.cmd supabase functions deploy upload-photo sign-photos --project-ref uxyejxmhhtwalfhqzuac --use-api
+```
+
+For a reviewed new forward migration, the existing no-Docker route is:
+
+```powershell
+npx.cmd supabase db query --linked --project-ref uxyejxmhhtwalfhqzuac --file supabase/migrations/<new-file.sql> --output json
+```
+
+This command can execute writes. Review the exact SQL file first. Backup scripts use only SELECT statements.
+
+## Website deployment
+
+```powershell
+npm.cmd run check:config
+npm.cmd run build
+npx.cmd wrangler pages deploy dist --project-name fyp-educational-tours --branch main --commit-dirty=true
+```
+
+Wrangler is authorized for the existing account with limited Pages deployment scope. If login expires, use its normal interactive login; do not paste credentials into chat. The output dist uses Cloudflare's SPA fallback and public/_headers with noindex. Do not add a top-level 404.html.
+
+The explicit MapLibre worker is bundled by Vite. MapLibre 6.4.1 replaces the incompatible MapTiler SDK while retaining MapTiler tiles, legal attribution and the linked logo. The map is loaded lazily. A large-bundle build warning remains.
+
+## Hosted checks
+
+```powershell
+$env:FYP_E2E_URL='https://fyp-educational-tours.pages.dev'
+$env:FYP_E2E_SHARE_ID='deaf3e57-bc69-4bf6-8487-22dd982618be'
+$env:FYP_E2E_MEDIA_SHARE_ID='4a44f9c7-f630-4993-87ad-c9c763f13e39'
+npm.cmd run test:e2e
+```
+
+These are explicitly published fictional fixtures, not production-content assumptions. Missing configuration fails the test run.
+
+Additional live permission and overlapping-request checks run through tests/hosted/live-checks.html on an already authenticated development origin. mode=foreign requires a different Google author and the published photo fixture. Keep the temporary compiled harness out of final deployments. The harness uses its own session internally and exports only a safe report. Do not capture JWTs or session files.
+
+```powershell
+npm.cmd run test:hosted -- .private/concurrency-report.json
+npm.cmd run test:hosted -- .private/foreign-report.json
+```
+
+These commands validate the reports from the actual browser runs, not new network execution. Reports must be successful, match this project and be less than 24 hours old. The execution-ledger ruling replaces private-session capture with browser-run verification. Automated tests do not establish physical-phone behavior.
