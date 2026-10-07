@@ -340,7 +340,7 @@ it("cancels internal navigation without losing unfinished checkpoint text", asyn
   const explanation = await screen.findByLabelText("Educational explanation");
   await user.clear(explanation);
   await user.type(explanation, "Keep my unfinished checkpoint.");
-  await user.click(screen.getByRole("link", { name: "← My tours" }));
+  await user.click(screen.getByRole("link", { name: "My tours" }));
   expect(
     screen.getByRole("alertdialog", { name: "Unsaved changes" }),
   ).toBeVisible();
@@ -349,7 +349,7 @@ it("cancels internal navigation without losing unfinished checkpoint text", asyn
   expect(
     screen.queryByRole("alertdialog", { name: "Unsaved changes" }),
   ).not.toBeInTheDocument();
-  await user.click(screen.getByRole("link", { name: "← My tours" }));
+  await user.click(screen.getByRole("link", { name: "My tours" }));
   await user.click(screen.getByRole("button", { name: "Leave page" }));
   expect(
     await screen.findByRole("heading", {

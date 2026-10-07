@@ -28,14 +28,35 @@ export function TourView({
       <header className="tour-heading">
         <h1>{content.title || "Untitled tour"}</h1>
         <p className="prose introduction">{content.introduction}</p>
-        <p className="muted">
-          {content.checkpoints.length} checkpoints · Follow the suggested order
-          or explore freely.
+        <p className="tour-meta">
+          {content.checkpoints.length} checkpoints{" "}
+          <span aria-hidden="true">·</span> Follow the suggested order or
+          explore freely.
         </p>
       </header>
       <div className="viewer-grid">
         <aside className="route-panel">
           <h2>Your route</h2>
+          <label className="compact-route-picker">
+            Choose a checkpoint
+            <select
+              value={selected?.id ?? ""}
+              onChange={(e) => onSelect(e.target.value)}
+              disabled={!content.checkpoints.length}
+            >
+              {!content.checkpoints.length && (
+                <option value="">No checkpoints yet</option>
+              )}
+              {content.checkpoints.map((c, i) => (
+                <option key={c.id} value={c.id}>
+                  {i + 1}. {c.title || "Untitled checkpoint"}
+                  {checkpointLabel(i, content.checkpoints.length)
+                    ? " · " + checkpointLabel(i, content.checkpoints.length)
+                    : ""}
+                </option>
+              ))}
+            </select>
+          </label>
           <ol className="checkpoint-list">
             {content.checkpoints.map((c, i) => (
               <li key={c.id}>
@@ -64,11 +85,20 @@ export function TourView({
             ))}
           </ol>
           {!content.checkpoints.length && <p>No checkpoints yet.</p>}
-          {map}
         </aside>
         <div className="reader-panel">
           {selected ? (
             <>
+              <div className="reader-position">
+                <span>
+                  Checkpoint {index + 1} of {content.checkpoints.length}
+                </span>
+                {checkpointLabel(index, content.checkpoints.length) && (
+                  <span className="checkpoint-label">
+                    {checkpointLabel(index, content.checkpoints.length)}
+                  </span>
+                )}
+              </div>
               <CheckpointContent
                 checkpoint={selected}
                 photos={renderPhotos?.(selected)}
@@ -85,6 +115,7 @@ export function TourView({
                   {index + 1} of {content.checkpoints.length}
                 </span>
                 <button
+                  className="primary"
                   disabled={index === content.checkpoints.length - 1}
                   onClick={() => onSelect(content.checkpoints[index + 1].id)}
                 >
@@ -96,6 +127,7 @@ export function TourView({
             <p>Select a checkpoint to explore it.</p>
           )}
         </div>
+        {map && <div className="viewer-map">{map}</div>}
       </div>
     </div>
   );

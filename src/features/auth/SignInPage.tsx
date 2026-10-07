@@ -10,8 +10,7 @@ export function SignInPage() {
     [busy, setBusy] = useState(false);
   if (auth.status === "signedIn") return <Navigate to={next} replace />;
   return (
-    <section className="page narrow">
-      <p className="eyebrow">For tour authors</p>
+    <section className="page narrow sign-in-page">
       <h1>A place for your tours</h1>
       <p>
         Sign in to create, save and publish educational tours. Learners can open

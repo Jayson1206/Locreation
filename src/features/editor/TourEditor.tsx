@@ -148,22 +148,62 @@ function Editor({ tourId }: { tourId: string }) {
   return (
     <section className="page editor-page">
       <Link to="/author" className="back-link">
-        ← My tours
+        <svg
+          className="icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5m5-5-5 5 5 5" />
+        </svg>
+        My tours
       </Link>
-      <div className="page-heading">
+      <div className="editor-title">
         <div>
-          <p className="eyebrow">
+          <p
+            className={
+              "tour-status " +
+              (publication?.isPublished ? "status-published" : "status-draft")
+            }
+          >
             {publication?.isPublished ? "Published tour" : "Private draft"}
           </p>
           <h1>
             {preview ? "Preview your tour" : content.title || "Untitled tour"}
           </h1>
         </div>
+      </div>
+      <div className="editor-toolbar">
+        <p
+          role="status"
+          aria-label="Draft save status"
+          className="save-status"
+          data-state={
+            draft.status === "error" || draft.status === "conflict"
+              ? "error"
+              : draft.dirty
+                ? "dirty"
+                : "saved"
+          }
+        >
+          {draft.status === "saving"
+            ? "Saving the submitted changes…"
+            : draft.dirty
+              ? "Unsaved changes"
+              : draft.message || "All changes saved."}
+        </p>
         <div className="actions">
-          <button disabled={uploading} onClick={() => setPreview(!preview)}>
+          <button
+            className="secondary"
+            disabled={uploading}
+            onClick={() => setPreview(!preview)}
+          >
             {preview ? "Return to editing" : "Preview"}
           </button>
           <button
+            className="save-button"
             disabled={
               !draft.dirty ||
               busy ||
@@ -198,13 +238,6 @@ function Editor({ tourId }: { tourId: string }) {
           </button>
         </div>
       </div>
-      <p role="status" aria-label="Draft save status" className="save-status">
-        {draft.status === "saving"
-          ? "Saving the submitted changes…"
-          : draft.dirty
-            ? "Unsaved changes"
-            : draft.message || "All changes saved."}
-      </p>
       {draft.recoveryWarning && (
         <div className="notice">
           <p>{draft.recoveryWarning}</p>
@@ -277,7 +310,9 @@ function Editor({ tourId }: { tourId: string }) {
             <a href={link} target="_blank" rel="noreferrer">
               Open tour ↗
             </a>
-            <button onClick={() => setWithdraw(true)}>Unpublish</button>
+            <button className="danger-button" onClick={() => setWithdraw(true)}>
+              Unpublish
+            </button>
           </div>
         </div>
       )}
@@ -339,23 +374,9 @@ function Editor({ tourId }: { tourId: string }) {
                 onRemove={removeCheckpoint}
               />
             </fieldset>
-            <CheckpointMap
-              checkpoints={content.checkpoints}
-              selectedCheckpointId={checkpoint?.id ?? null}
-              mode="author"
-              onSelect={(id) => {
-                if (!uploading) setSelected(id);
-              }}
-              onPositionChange={(id, position) =>
-                draft.updateCoordinates(id, {
-                  lat: String(position.lat),
-                  lng: String(position.lng),
-                })
-              }
-            />
           </aside>
           <div className="editor-form">
-            <fieldset>
+            <fieldset className="form-section tour-overview">
               <legend>Tour overview</legend>
               <label>
                 Tour title
@@ -384,8 +405,32 @@ function Editor({ tourId }: { tourId: string }) {
             </fieldset>
             {checkpoint ? (
               <>
+                <div className="selected-checkpoint-heading">
+                  <h2>
+                    Checkpoint{" "}
+                    {content.checkpoints.findIndex(
+                      (c) => c.id === checkpoint.id,
+                    ) + 1}
+                  </h2>
+                  <p>{checkpoint.title || "Untitled checkpoint"}</p>
+                </div>
                 <CheckpointFields
-                  key={"fields:" + checkpoint.id}
+                  map={
+                    <CheckpointMap
+                      checkpoints={content.checkpoints}
+                      selectedCheckpointId={checkpoint?.id ?? null}
+                      mode="author"
+                      onSelect={(id) => {
+                        if (!uploading) setSelected(id);
+                      }}
+                      onPositionChange={(id, position) =>
+                        draft.updateCoordinates(id, {
+                          lat: String(position.lat),
+                          lng: String(position.lng),
+                        })
+                      }
+                    />
+                  }
                   checkpoint={checkpoint}
                   input={draft.inputs[checkpoint.id]}
                   onCoordinatesChange={(input) =>

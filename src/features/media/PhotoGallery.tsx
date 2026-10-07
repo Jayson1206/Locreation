@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { PhotoRef } from "../../domain/tour";
 import { signPhotos, type SignRequest, type SignedMedia } from "./api";
 export type PhotoScope =
@@ -7,9 +7,11 @@ export type PhotoScope =
 export function PhotoGallery({
   photos,
   scope,
+  renderEditor,
 }: {
   photos: PhotoRef[];
   scope: PhotoScope;
+  renderEditor?: (photo: PhotoRef, index: number) => ReactNode;
 }) {
   const identity = JSON.stringify({
     ...scope,
@@ -62,7 +64,10 @@ export function PhotoGallery({
       {photos.map((photo, index) => {
         const media = signed.find((m) => m.assetId === photo.assetId);
         return (
-          <figure key={photo.assetId}>
+          <figure
+            key={photo.assetId}
+            className={renderEditor ? "photo-editor-item" : undefined}
+          >
             {media ? (
               <img
                 src={media.url}
@@ -74,6 +79,7 @@ export function PhotoGallery({
             ) : (
               <div className="photo-placeholder">Photo {index + 1}</div>
             )}
+            {renderEditor?.(photo, index)}
             <figcaption>
               <span className="photo-role">
                 {photo.role === "location"

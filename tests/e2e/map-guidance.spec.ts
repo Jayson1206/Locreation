@@ -15,9 +15,20 @@ async function open(page: Page) {
   await expect(page.locator(".checkpoint-list button")).toHaveCount(3);
 }
 async function jump(page: Page) {
-  await page
-    .getByRole("button", { name: "3 Fictional finish Finish", exact: true })
-    .click();
+  if (page.viewportSize()!.width <= 960) {
+    const selector = page.getByRole("combobox", {
+      name: "Choose a checkpoint",
+    });
+    await expect(selector).toBeVisible();
+    const finish = selector.locator("option").nth(2);
+    await expect(finish).toContainText("Fictional finish");
+    await selector.selectOption((await finish.getAttribute("value")) as string);
+  } else {
+    await page
+      .locator(".checkpoint-list")
+      .getByRole("button", { name: /Fictional finish/ })
+      .click();
+  }
   await expect(page.locator("article h2")).toHaveText("Fictional finish");
   await expect(
     page.getByRole("navigation", { name: "Suggested order" }),
@@ -46,7 +57,9 @@ test("published photos and map load with attribution and unrestricted navigation
   await expect(
     page.getByRole("button", { name: "Fit checkpoints", exact: true }),
   ).toBeEnabled({ timeout: 25_000 });
-  await expect(page.locator(".map-canvas .checkpoint-map-marker")).toHaveCount(3);
+  await expect(page.locator(".map-canvas .checkpoint-map-marker")).toHaveCount(
+    3,
+  );
   await expect(
     page.getByRole("link", { name: "MapTiler", exact: true }),
   ).toBeVisible();
@@ -130,4 +143,63 @@ test("photo-service failure leaves descriptions and direct checkpoint access usa
     "fictional red checkpoint photo",
   );
   await jump(page);
+});
+
+async function expectReaderAheadOfMap(page: Page) {
+  const reader = await page.locator(".reader-panel").boundingBox();
+  const map = await page.locator(".viewer-map").boundingBox();
+  expect(
+    reader,
+    "Selected checkpoint content should have a visible reading area",
+  ).not.toBeNull();
+  expect(
+    map,
+    "The map should remain available after the content",
+  ).not.toBeNull();
+  expect(reader!.y + reader!.height).toBeLessThanOrEqual(map!.y + 1);
+}
+
+test("the responsive route control reaches checkpoint content without placing the map first", async ({
+  page,
+}) => {
+  await open(page);
+  const selector = page.getByRole("combobox", { name: "Choose a checkpoint" });
+  if (page.viewportSize()!.width <= 960) {
+    await expect(selector).toBeVisible();
+    await expect(page.locator(".checkpoint-list")).toBeHidden();
+    await expectReaderAheadOfMap(page);
+  } else {
+    await expect(selector).toBeHidden();
+    await expect(page.locator(".checkpoint-list")).toBeVisible();
+  }
+  await jump(page);
+  await expect(page.locator("article")).toContainText("Fictional middle point");
+  const size = await page.evaluate(() => ({
+    client: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+  }));
+  expect(size.scroll).toBeLessThanOrEqual(size.client + 1);
+});
+
+test("tablet readers can jump freely with content before the map and no horizontal overflow", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "desktop",
+    "The tablet width is covered once.",
+  );
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await open(page);
+  await expect(
+    page.getByRole("combobox", { name: "Choose a checkpoint" }),
+  ).toBeVisible();
+  await expect(page.locator(".checkpoint-list")).toBeHidden();
+  await expectReaderAheadOfMap(page);
+  await jump(page);
+  await expect(page.locator("article h2")).toHaveText("Fictional middle point");
+  const size = await page.evaluate(() => ({
+    client: document.documentElement.clientWidth,
+    scroll: document.documentElement.scrollWidth,
+  }));
+  expect(size.scroll).toBeLessThanOrEqual(size.client + 1);
 });

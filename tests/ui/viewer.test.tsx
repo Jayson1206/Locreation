@@ -29,7 +29,7 @@ it("marks a single checkpoint as both start and finish", () => {
       onSelect={() => {}}
     />,
   );
-  expect(screen.getByText("Start · Finish")).toBeVisible();
+  expect(screen.getByRole("button", { name: /Start · Finish/ })).toBeVisible();
 });
 it("renders authored content as text rather than HTML", () => {
   const content = fixture();

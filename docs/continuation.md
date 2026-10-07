@@ -32,3 +32,9 @@ Keep public smoke fixtures and the user's phone-authored tour/photos. The user a
 The manual prototype is ready to use. No wake, monitor, keep-alive or recurring work is scheduled. Inspect current git status/docs before changes. Agree a separate scope before AI or image matching. Read operations.md before demonstrations, migration synchronization, cleanup or restore. Free quota/inactivity and large browser bundles remain practical limits.
 
 Final deployed artifact: 9290b55f, app bundle index-DfRhvQ7f.js. All14 hosted checks passed after removing the temporary harness. Built credential-value scan clean; upload-photo/sign-photos are the only active functions. Map layout visually checked at measured390px and desktop, pins clear controls. Viewport reset. Authorized cleanup removed only those three text-only race fixtures; seven backed-up tours and all three photo records remain.
+
+## Latest design release
+
+The user approved and received the clean green workspace on 7 October 2026. Current deployment a3d3b9f7 supersedes 9290b55f; app bundle index-CryWyrqy.js and stylesheet index-CArvWOak.css. Dashboard, editor and learner layouts are updated. Tablet/phone readers use a native checkpoint chooser with content before the map. Author fields are grouped, photos paired with metadata, actual save/publication states retained, and long titles excluded from the sticky toolbar.
+
+Verification: 55 app tests, lint/typecheck/build and 17 hosted desktop/narrow/tablet browser checks passed. One duplicate tablet run is intentionally skipped. Design detector clean; independent source findings resolved. No new physical-phone report, backend change, auth setting, data cleanup or paid service occurred. All checkpoints remain accessible. See DESIGN.md and verification.md. No scheduled follow-up is active.

@@ -58,3 +58,13 @@ Final desktop and measured 390px screens were visually inspected. Map pins clear
 | Phone use | User-reported viewing, location/pin/photo; phone save/reload/publish not explicitly confirmed |
 | Free hosted services and operability | Deployed stable URL, verified application backup, operations/restore boundaries |
 | AI and image matching deferred | Absent from this release by approved scope |
+
+## Clean green design update, 7 October 2026
+
+User approved the clean green workspace. Updated dashboard, editor, sign-in/landing and learner screens. The editor groups fields and pairs photos with their metadata; a title outside the sticky action bar avoids long-title overlap. Tablet authoring uses the full width. Narrow learners use a native checkpoint chooser with content before the map. No backend, authentication destinations or access rules changed.
+
+Final checks: 55 app unit/UI tests passed, including two new direct-selection/navigation regressions. Lint, TypeScript and production build passed. The manual design detector returned no findings. Independent source review found the long-title sticky overlap and a figure-caption placement issue; both were corrected. Two hosted checks initially had an ambiguous test selector matching both the route button and map pin. Scoping the test to the route list resolved it; app behavior was unchanged.
+
+Full hosted browser rerun: 17 passed, one intentional skip of the tablet scenario in the duplicate narrow project, zero failed. Coverage includes desktop/narrow navigation, native chooser, tablet width/no overflow, content before map, photos, attribution, denied GPS, map/photo failure, deep-link reload and signed-out author guard. Browser viewport inspection covered 1366px desktop, 768px tablet and 390px phone; this is not a new physical-device test. A temporary long fixture title was restored without saving. Existing author data was preserved.
+
+Design deployment: https://a3d3b9f7.fyp-educational-tours.pages.dev, serving https://fyp-educational-tours.pages.dev. App bundle index-CryWyrqy.js, stylesheet index-CArvWOak.css. The stable-origin hosted editor visibly loaded the new app bundle, saved status and grouped layout. Screenshot: ignored .private/evidence/clean-green-editor.png. Viewport override reset. The existing large-bundle warning remains; no performance benchmark was run.

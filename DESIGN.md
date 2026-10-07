@@ -1,9 +1,15 @@
 # Design
 
-The approved editor/viewer structure governs the screens. Functional clarity takes priority over decorative concepts.
+The user approved the clean green workspace across the dashboard, editor and learner view. This is a working interface, implemented directly in the existing manual prototype.
 
-Use a quiet, daylight-readable route-planning workspace: Public Sans or its sans fallback, warm off-white canvas, dark green actions, numbered checkpoint lists and generous reading measure. Numbers convey the actual suggested order. Start/finish labels accompany pin numbers. Author screens prioritise editing and visible save state; learner screens prioritise guidance and explanation.
+Use a quiet, daylight-readable workspace with dark green primary actions, numbered checkpoint lists and comfortable reading width. Use one sans-serif family: Public Sans when available, then Segoe UI and system fallbacks. No external font service is required. Numbers convey suggested order, and Start/Finish labels describe the actual route. Every learner checkpoint remains freely accessible.
 
-Tokens: ink #202a2c, muted #586360, background #f5f5ef, paper #ffffff, line #d7dcd3, action #31594c, active wash #e7eee5, error #a12d21. Main page padding 48px desktop and 20px mobile. Content panel radius 12px, controls 8px. No ornamental images, fake maps, invented claims or arbitrary progress scores.
+Tokens: ink #23312c, muted #59675f, canvas #f5f6f1, paper #ffffff, surface #edf1ea, line #d7dfd5, action #285747, hover #1e4538, active wash #e9f1e8, error #9c332b. Content panel radius 12px, controls 8px. Controls use at least 44px height and visible keyboard focus. Primary actions are filled green; secondary actions are outlined; removal actions use restrained red.
 
-Code-first is the user's explicit choice. No generated mockup is a promised visual specification.
+Dashboard rows show real private-draft, published or unpublished-change states alongside the saved time. Create a tour takes visual priority. Titles remain usable links.
+
+The editor groups overview, checkpoint details, location guidance, learning content and photos. The map sits beside its guidance fields and coordinates in source order. Each photo preview stays with its purpose and description. Save status remains visible. Long titles sit outside the compact sticky action bar, preventing overlap with checkpoint controls. Below 960px, authoring uses the full content width and a bounded checkpoint list. Phone controls remain in normal document flow.
+
+Desktop learners see the checkpoint list and map beside their reading panel. At tablet and phone widths, a native checkpoint chooser precedes the reading panel, with the map afterwards. Start/Finish and the selected checkpoint number are visible; Previous/Next remains optional guidance. Permission and map/photo failures never gate text or checkpoint selection.
+
+No decorative stock photos, fake maps, invented claims or arbitrary progress scores. Preserve map attribution and the provider logo. AI assistance and image matching remain outside this interface.

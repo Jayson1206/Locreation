@@ -63,59 +63,60 @@ export function PhotoPicker({
       <PhotoGallery
         photos={checkpoint.photos}
         scope={{ mode: "author", tourId }}
-      />
-      {checkpoint.photos.map((photo, index) => (
-        <div className="photo-edit" key={photo.assetId}>
-          <label>
-            Photo {index + 1} purpose
-            <select
-              value={photo.role}
+        renderEditor={(photo, index) => (
+          <div className="photo-edit" key={photo.assetId}>
+            <label>
+              Photo {index + 1} purpose
+              <select
+                value={photo.role}
+                disabled={disabled || running.current}
+                onChange={(e) =>
+                  onChange(
+                    checkpoint.photos.map((p) =>
+                      p.assetId === photo.assetId
+                        ? { ...p, role: e.target.value as PhotoRef["role"] }
+                        : p,
+                    ),
+                  )
+                }
+              >
+                <option value="location">Location guidance</option>
+                <option value="illustration">Learning illustration</option>
+              </select>
+            </label>
+            <label>
+              Photo {index + 1} description
+              <textarea
+                rows={2}
+                maxLength={500}
+                value={photo.description}
+                disabled={disabled || running.current}
+                onChange={(e) =>
+                  onChange(
+                    checkpoint.photos.map((p) =>
+                      p.assetId === photo.assetId
+                        ? { ...p, description: e.target.value }
+                        : p,
+                    ),
+                  )
+                }
+              />
+            </label>
+            <button
+              className="danger-button"
               disabled={disabled || running.current}
-              onChange={(e) =>
+              onClick={() =>
                 onChange(
-                  checkpoint.photos.map((p) =>
-                    p.assetId === photo.assetId
-                      ? { ...p, role: e.target.value as PhotoRef["role"] }
-                      : p,
-                  ),
+                  checkpoint.photos.filter((p) => p.assetId !== photo.assetId),
                 )
               }
             >
-              <option value="location">Location guidance</option>
-              <option value="illustration">Learning illustration</option>
-            </select>
-          </label>
-          <label>
-            Photo {index + 1} description
-            <textarea
-              rows={2}
-              maxLength={500}
-              value={photo.description}
-              disabled={disabled || running.current}
-              onChange={(e) =>
-                onChange(
-                  checkpoint.photos.map((p) =>
-                    p.assetId === photo.assetId
-                      ? { ...p, description: e.target.value }
-                      : p,
-                  ),
-                )
-              }
-            />
-          </label>
-          <button
-            disabled={disabled || running.current}
-            onClick={() =>
-              onChange(
-                checkpoint.photos.filter((p) => p.assetId !== photo.assetId),
-              )
-            }
-          >
-            Remove photo {index + 1}
-          </button>
-        </div>
-      ))}
-      <label>
+              Remove photo {index + 1}
+            </button>
+          </div>
+        )}
+      />
+      <label className="upload-label">
         Add checkpoint photo
         <input
           type="file"
