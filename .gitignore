@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env*
+!.env.example
+!.env.hosted.example
+.private/
+.superpowers/
+test-results/
+playwright-report/
+coverage/
+*.tsbuildinfo
+docs/superpowers/plans/2026-10-05-fresh-educational-tour-prototype.md
+docs/superpowers/specs/2026-10-05-fresh-educational-tour-prototype-design.md

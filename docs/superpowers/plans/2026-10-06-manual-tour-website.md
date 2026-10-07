@@ -12,7 +12,7 @@
 
 **Repository:** `C:\Users\User\Downloads\Github\FinalYearProject`. Put application files at this repository root, not inside the earlier workspace's `platform/` or a second nested application directory. All paths below are relative to this repository.
 
-**Plan status:** Written and self-reviewed; awaiting user review and execution-method selection. No product code, dependencies, external accounts or hosted configuration were created by writing this plan.
+**Plan status:** Approved and in execution. User resumed on 7 October 2026. Tasks 1 to 4 remain partial until hosted verification. Task 6 text-only checkpoint controls were advanced while hosting authentication was pending, and are locally live-tested. Photos/maps and Tasks 8 to 9 remain pending. See [implementation handover](../../continuation.md) and [verification](../../verification.md).
 
 ## Global constraints
 
