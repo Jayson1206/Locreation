@@ -1,16 +1,16 @@
-# Implementation handover: 7 October 2026
+# Implementation handover: updated 10 October 2026
 
-The manual prototype is hosted at https://fyp-educational-tours.pages.dev. Google authors can create tours/checkpoints, upload photos, place map pins, save, privately preview and publish stable learner links. Every checkpoint stays available without GPS or order restrictions. AI assistance and image matching are outside this release.
+Locreation is hosted at https://locreation.pages.dev. The previous https://fyp-educational-tours.pages.dev address remains online for existing shared links. Google authors can create tours/checkpoints, upload photos, place map pins, save, privately preview and publish stable learner links. Every checkpoint stays available without GPS or order restrictions. AI assistance and image matching are outside this release.
 
 Work location: C:\Users\User\Downloads\Github\FinalYearProject, branch feat/manual-tour-website. Preserve user commit 6f66ca4 and the separate old Fieldnotes repo. No remote/push/PR exists. No card, billing or paid trial was enabled.
 
 ## Services
 
-- Cloudflare Free Pages fyp-educational-tours; account d581435d0ddfdebd2694583b1007d369. Authorized Wrangler direct uploads.
+- Cloudflare Free Pages locreation, with fyp-educational-tours retained; account d581435d0ddfdebd2694583b1007d369. Authorized Wrangler direct uploads.
 - Supabase uxyejxmhhtwalfhqzuac, Seoul. Google-only auth, private tour-photos, production upload-photo/sign-photos. Temporary media-spike deleted.
 - Google project solid-pact-510815-p1, FYP Educational Tours, client FYP Tours Web. User entered its secret directly into Supabase; never collect it in chat/repo.
-- Hosted Site URL/callback use fyp-educational-tours.pages.dev; approved localhost/127.0.0.1:5173 callbacks remain.
-- MapTiler Free key FYP Educational Tours, restricted to hosted origin/localhost/127.0.0.1. Direct MapLibre 6.4.1 uses API requests; preserve attribution/logo.
+- Hosted Site URL is https://locreation.pages.dev. Its exact /auth/callback is allowed alongside the old hosted callback and the approved localhost/127.0.0.1:5173 callbacks.
+- MapTiler Free key FYP Educational Tours, restricted to locreation.pages.dev, fyp-educational-tours.pages.dev, localhost and 127.0.0.1. Direct MapLibre 6.4.1 uses API requests; preserve attribution/logo.
 - Ignored .env.local contains browser-public configuration only; auth sessions stay outside tracked source.
 
 All five migrations are applied. Migration history is absent after initial manual SQL: verify/repair before db push. Do not reset live data. Migration005 uses PT409 logical conflicts; custom 40001 caused request timeouts.
@@ -58,3 +58,15 @@ On 10 October 2026, the user selected Locreation (location + creation) and reque
 Current deployment b338855b supersedes 514eb07e; app index-BP-MhlxB.js and stylesheet index-D8zktqWo.css. The stable website remains https://fyp-educational-tours.pages.dev so existing tour links and configured authentication/map origins keep working. Existing provider project/client/key names are historical service identifiers, not the website brand. No backend, OAuth configuration, authored data, billing, or feature scope changed.
 
 Verification: 56 existing app tests, lint, public configuration validation and production build passed. Four hosted browser checks passed: sign-in screen and published photo/map tour at desktop and 390px widths. Additional live home checks passed at 1440px/390px, confirming the header, tagline, tab title, new app bundle, no horizontal overflow and no page runtime errors; favicon returned SVG with HTTP 200. Both home screenshots were visually inspected. Private evidence: .private/evidence/locreation-home-1440.png and locreation-home-390.png. No new Google account login or physical-phone test was performed. The existing large-bundle warning remains.
+
+## Locreation address release: 10 October 2026
+
+Primary website: https://locreation.pages.dev, Pages project locreation. Production deployment 69be1148-6a1d-422d-8ec2-0ea29a87b375, app index-BP-MhlxB.js and stylesheet index-D8zktqWo.css. The old Pages project remains online at branding deployment b338855b. Both websites use the existing Supabase data and publication IDs. The deployment script targets the new project explicitly. New share links use the current browser origin.
+
+The user approved and the browser saved the new Supabase Site URL, exact callback and MapTiler host while retaining old/local entries. Photo-function CORS adds the exact new HTTPS origin, with lookalike origins denied. Both Edge Functions are deployed at version 2; their explicit authorization and verify_jwt=false configuration are unchanged. No database, authored content, Google OAuth client, billing or feature changes.
+
+Wrangler repeatedly timed out connecting to Cloudflare, while native curl reached the same API. The deployment therefore used the documented Pages direct-upload API with existing Wrangler authentication, kept in memory and passed through curl stdin. Thirteen assets and the existing _headers were uploaded; production deployment status is success. No TLS or computer network protections were changed. The one-off transport helpers and public asset payloads remain ignored under .private; they contain no saved credentials.
+
+Verification: 56 app tests, 11 Deno Edge tests, lint/config/build and 17 hosted desktop/narrow/tablet checks passed. One duplicate tablet scenario was intentionally skipped. Maps, published photos, public reload, unrestricted checkpoint selection, denied GPS and injected map/photo failures passed at the new address. The new-origin Google flow reached the account chooser with the exact new callback. Full login return is not yet verified and awaits the user selecting their author account. No physical-phone test or authored-data write was performed for this address change.
+
+Four selected legacy-origin checks also passed: published text-tour reload and published photo/map/attribution/navigation at desktop and 390px. The new homepage was opened in Chrome, its Locreation title/header/tagline inspected, and its screenshot visually checked. Evidence: the chat workspace output/locreation-new-address.jpg. The Google chooser remains available for account selection; no account was selected by the agent.

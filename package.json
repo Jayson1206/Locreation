@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check:config": "node scripts/check-config.mjs",
-    "deploy": "npm run check:config && npm run build && wrangler pages deploy dist",
+    "deploy": "npm run check:config && npm run build && wrangler pages deploy dist --project-name locreation --branch main --commit-dirty=true",
     "test:database": "vitest run --config vitest.database.config.ts",
     "test:e2e": "playwright test",
     "test:edge": "deno test --allow-read --allow-env --config supabase/functions/deno.json supabase/functions/tests",

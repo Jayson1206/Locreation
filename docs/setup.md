@@ -2,7 +2,7 @@
 
 Repository: C:\Users\User\Downloads\Github\FinalYearProject. Branch: feat/manual-tour-website.
 
-Website brand: Locreation. Tagline: Turn places into experiences. The existing Pages address and provider project/client/key labels are retained as service identifiers; the branding rename does not require changing callback URLs or map-origin restrictions.
+Website brand: Locreation. Tagline: Turn places into experiences. The primary Pages address is https://locreation.pages.dev. The previous Pages project remains available for existing links. Supabase and Google project/client labels and the MapTiler key label remain historical service identifiers.
 
 ## Local application
 
@@ -12,18 +12,18 @@ Use Node 24 and npm. Run npm.cmd ci, then npm.cmd run dev. The configured develo
 
 ## Existing services
 
-- Website: https://fyp-educational-tours.pages.dev. Cloudflare Pages project fyp-educational-tours, Free, direct uploads.
+- Website: https://locreation.pages.dev. Cloudflare Pages project locreation, Free, direct uploads. The previous fyp-educational-tours project remains online at https://fyp-educational-tours.pages.dev.
 - Supabase: project uxyejxmhhtwalfhqzuac, https://supabase.com/dashboard/project/uxyejxmhhtwalfhqzuac.
 - Google Cloud: solid-pact-510815-p1, FYP Educational Tours. Web client FYP Tours Web.
-- MapTiler: Free account and public origin-restricted key named FYP Educational Tours. Allowed hosts: fyp-educational-tours.pages.dev, localhost and 127.0.0.1. No wildcards are allowed.
+- MapTiler: Free account and public origin-restricted key named FYP Educational Tours. Allowed hosts: locreation.pages.dev, fyp-educational-tours.pages.dev, localhost and 127.0.0.1. No wildcards are allowed.
 - No card, paid plan or trial was enabled during this setup.
 
 Supabase Google provider holds the client secret entered directly by the user. Google is enabled; email, other providers and anonymous sign-ins are disabled. Learners do not create an anonymous auth account.
 
 Google callback: https://uxyejxmhhtwalfhqzuac.supabase.co/auth/v1/callback.
-Supabase Site URL: https://fyp-educational-tours.pages.dev.
-Allowed app callbacks: https://fyp-educational-tours.pages.dev/auth/callback, http://127.0.0.1:5173/auth/callback and http://localhost:5173/auth/callback.
-The Google client has the hosted origin and retained local origin configured.
+Supabase Site URL: https://locreation.pages.dev.
+Allowed app callbacks: https://locreation.pages.dev/auth/callback, https://fyp-educational-tours.pages.dev/auth/callback, http://127.0.0.1:5173/auth/callback and http://localhost:5173/auth/callback.
+Google authentication runs through the unchanged Supabase callback above. The new frontend callback is configured in Supabase; no Google OAuth client change was needed.
 
 ## Database and photos
 
@@ -52,8 +52,10 @@ This command can execute writes. Review the exact SQL file first. Backup scripts
 ```powershell
 npm.cmd run check:config
 npm.cmd run build
-npx.cmd wrangler pages deploy dist --project-name fyp-educational-tours --branch main --commit-dirty=true
+npx.cmd wrangler pages deploy dist --project-name locreation --branch main --commit-dirty=true
 ```
+
+The npm deploy script explicitly targets locreation. The old project retains its last deployed frontend and shares the same backend; it is not an automatic mirror of future deployments. Deploy to fyp-educational-tours explicitly if a future frontend fix must also reach legacy links. Photo-function CORS permits both exact HTTPS origins plus the two local origins.
 
 Wrangler is authorized for the existing account with limited Pages deployment scope. If login expires, use its normal interactive login; do not paste credentials into chat. The output dist uses Cloudflare's SPA fallback and public/_headers with noindex. Do not add a top-level 404.html.
 
@@ -62,7 +64,7 @@ The explicit MapLibre worker is bundled by Vite. MapLibre 6.4.1 replaces the inc
 ## Hosted checks
 
 ```powershell
-$env:FYP_E2E_URL='https://fyp-educational-tours.pages.dev'
+$env:FYP_E2E_URL='https://locreation.pages.dev'
 $env:FYP_E2E_SHARE_ID='deaf3e57-bc69-4bf6-8487-22dd982618be'
 $env:FYP_E2E_MEDIA_SHARE_ID='4a44f9c7-f630-4993-87ad-c9c763f13e39'
 npm.cmd run test:e2e

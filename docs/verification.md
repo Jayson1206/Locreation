@@ -97,3 +97,16 @@ The website brand is Locreation, with tagline Turn places into experiences. Depl
 - Both home screenshots were visually inspected and are stored privately under .private/evidence/locreation-home-1440.png and locreation-home-390.png.
 - A direct Node fetch used in the first favicon probe timed out before home checks ran. The same favicon was then verified through Chrome, which had already reached the live site successfully.
 - This release did not exercise a fresh Google account sign-in or a physical phone. No backend/auth/data changes were made. The existing build size warning remains.
+
+## Locreation website address: 10 October 2026
+
+New primary origin https://locreation.pages.dev; production deployment 69be1148-6a1d-422d-8ec2-0ea29a87b375. Cloudflare reports deploy success. The previous origin remains available and uses the same database/publication IDs. Frontend bundles are unchanged from the branding release.
+
+- The CORS regression first failed with origin_not_allowed for the new host, then passed after adding the exact HTTPS origin. Eleven Deno tests passed, including retained old/local origins, lookalike/HTTP rejection and origin-free response behavior.
+- Both photo Edge Functions are ACTIVE at version 2. Six real OPTIONS probes passed: each accepts new and old origins with HTTP 204 and the exact Allow-Origin; each rejects an untrusted origin with HTTP 403 and no Allow-Origin.
+- 56 app tests, lint, public configuration validation and TypeScript/production build passed. Existing bundle warning remains.
+- The full new-origin hosted suite passed 17 checks with one intentional duplicate tablet skip. Desktop and narrow runs cover signed-out author routes, published text/photos/maps/attribution, reload, unknown links, direct final-checkpoint access, denied GPS, injected map/photo failures and responsive content order. No authored data was written by these checks.
+- Supabase Site URL and exact callback were verified persisted after reloading settings. MapTiler saved the new hostname alongside old/local entries; actual new-origin map requests then passed the hosted checks. The new-origin Google flow reached the account chooser with redirect_to=https://locreation.pages.dev/auth/callback and the unchanged Supabase redirect_uri. Full login return is not yet verified and awaits the user selecting their author account.
+- This is browser viewport evidence, not a new physical-phone report, security penetration test or complete re-test of private authoring.
+
+Four selected legacy-origin checks also passed: published text-tour reload and published photo/map/attribution/navigation at desktop and 390px. The new homepage was opened in Chrome, its Locreation title/header/tagline inspected, and its screenshot visually checked. Evidence: the chat workspace output/locreation-new-address.jpg. The Google chooser remains available for account selection; no account was selected by the agent.

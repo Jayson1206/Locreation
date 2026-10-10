@@ -39,6 +39,7 @@ export async function readBounded(
   return bytes;
 }
 const origins = new Set([
+  "https://locreation.pages.dev",
   "https://fyp-educational-tours.pages.dev",
   "http://localhost:5173",
   "http://127.0.0.1:5173",

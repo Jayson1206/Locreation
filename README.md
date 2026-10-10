@@ -2,7 +2,9 @@
 
 Turn places into experiences.
 
-Working website: https://fyp-educational-tours.pages.dev
+Working website: https://locreation.pages.dev
+
+The previous address, https://fyp-educational-tours.pages.dev, remains available for existing shared links. Both websites use the same authored data.
 
 Locreation lets authors sign in with Google, create checkpoints, write guidance and learning content, upload photos, and pin places on a map. Save a private draft, preview it, then publish a stable link. Learners open that link without signing in and can visit any checkpoint. Start and Finish indicate the suggested order. GPS never controls access.
 
