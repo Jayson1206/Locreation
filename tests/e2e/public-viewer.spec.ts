@@ -24,7 +24,7 @@ test("a signed-out author is sent to Google sign-in", async ({ page }) => {
   expectNoIndex(await page.goto("/author"));
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fauthor$/);
   await expect(
-    page.getByRole("heading", { name: "A place for your tours", exact: true }),
+    page.getByRole("heading", { name: "Create with Locreation", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Continue with Google", exact: true }),

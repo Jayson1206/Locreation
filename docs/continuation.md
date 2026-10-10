@@ -50,3 +50,11 @@ Current deployment 2a6f9b73 supersedes a3d3b9f7; app index-DF1EfAw3.js and style
 The user's latest direction is a less plain website with colours beyond green. The interface now combines navy, coral, blue and amber, with green retained for publication/save states. Uses self-hosted Manrope Variable; OFL text is included in public/licenses/Manrope-OFL.txt. Existing account display, authoring and learner flow remain intact.
 
 Current deployment 514eb07e supersedes 2a6f9b73; app index-B8SktKos.js and stylesheet index-D8zktqWo.css. Verification: 56 app tests, lint/typecheck/build, one design scan, 18 selected colour-contrast pairs and 17 hosted browser checks passed. One duplicate tablet scenario skipped. Desktop/phone visuals and 768px learner overflow checked; no new physical-phone report or performance benchmark. No backend/auth/data/billing changes. See DESIGN.md and verification.md.
+
+## Current Locreation branding release
+
+On 10 October 2026, the user selected Locreation (location + creation) and requested the rename. The shared header, home page, sign-in page, HTML title/description and frontend package now use Locreation. Tagline: Turn places into experiences. A matching route-symbol SVG favicon is included.
+
+Current deployment b338855b supersedes 514eb07e; app index-BP-MhlxB.js and stylesheet index-D8zktqWo.css. The stable website remains https://fyp-educational-tours.pages.dev so existing tour links and configured authentication/map origins keep working. Existing provider project/client/key names are historical service identifiers, not the website brand. No backend, OAuth configuration, authored data, billing, or feature scope changed.
+
+Verification: 56 existing app tests, lint, public configuration validation and production build passed. Four hosted browser checks passed: sign-in screen and published photo/map tour at desktop and 390px widths. Additional live home checks passed at 1440px/390px, confirming the header, tagline, tab title, new app bundle, no horizontal overflow and no page runtime errors; favicon returned SVG with HTTP 200. Both home screenshots were visually inspected. Private evidence: .private/evidence/locreation-home-1440.png and locreation-home-390.png. No new Google account login or physical-phone test was performed. The existing large-bundle warning remains.

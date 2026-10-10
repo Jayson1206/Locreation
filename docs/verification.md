@@ -86,3 +86,14 @@ Final checks: 56 app tests passed; lint, TypeScript and production build passed.
 First batched render inspection covered dashboard/editor/learner/landing on 1366px desktop and 390px phone, with a 768px learner overflow check. Blue/amber editor bands and long-content wrapping showed no horizontal overflow in the inspected phone screens. No new physical-device test. The final hosted rerun passed 17 browser checks; one duplicate narrow-project tablet scenario was intentionally skipped. Maps/photos, attribution, free checkpoint selection, denied GPS, injected map/photo failure and public/auth routes passed.
 
 Current deployment: https://514eb07e.fyp-educational-tours.pages.dev, serving the stable origin. App index-B8SktKos.js and stylesheet index-D8zktqWo.css. The hosted dashboard loaded the new bundle and Manrope face; measured desktop overflow was false. A first evidence capture contained the loading state, so it was replaced after tour rows became visible. Final private screenshot: .private/evidence/colourful-dashboard.png. Viewport reset. Font package audit found zero known vulnerabilities; OFL text retained under public/licenses. Existing large-bundle warning remains, and no performance benchmark is claimed.
+
+## Locreation branding: 10 October 2026
+
+The website brand is Locreation, with tagline Turn places into experiences. Deployment https://b338855b.fyp-educational-tours.pages.dev is served at the existing stable origin https://fyp-educational-tours.pages.dev. App bundle index-BP-MhlxB.js; stylesheet index-D8zktqWo.css. The shared header covers dashboard/editor/viewer routes. The HTML title/description, home copy, sign-in screen, favicon, package metadata and current product documentation are renamed. Historical service identifiers and release records are retained.
+
+- 56 existing app tests passed; ESLint, configuration presence validation and TypeScript/production build passed.
+- Four selected hosted Chromium checks passed, covering signed-out author redirect/sign-in screen and the existing published photo/map fixture at desktop and 390px widths. The published tour loaded its photo, map, attribution and freely accessible checkpoints.
+- Separate live home checks at 1440px and 390px passed for title, brand, tagline, exact current bundle, no horizontal overflow and zero page runtime errors. Favicon returned HTTP 200 with image/svg+xml and the expected SVG.
+- Both home screenshots were visually inspected and are stored privately under .private/evidence/locreation-home-1440.png and locreation-home-390.png.
+- A direct Node fetch used in the first favicon probe timed out before home checks ran. The same favicon was then verified through Chrome, which had already reached the live site successfully.
+- This release did not exercise a fresh Google account sign-in or a physical phone. No backend/auth/data changes were made. The existing build size warning remains.

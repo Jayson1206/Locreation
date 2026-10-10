@@ -2,6 +2,8 @@
 
 Repository: C:\Users\User\Downloads\Github\FinalYearProject. Branch: feat/manual-tour-website.
 
+Website brand: Locreation. Tagline: Turn places into experiences. The existing Pages address and provider project/client/key labels are retained as service identifiers; the branding rename does not require changing callback URLs or map-origin restrictions.
+
 ## Local application
 
 Use Node 24 and npm. Run npm.cmd ci, then npm.cmd run dev. The configured development origin is http://127.0.0.1:5173.

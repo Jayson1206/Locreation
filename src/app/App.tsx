@@ -26,7 +26,7 @@ export function App() {
             <path d="M8 6h9a4 4 0 0 1 0 8h-6a4 4 0 0 0 0 8h9" />
             <circle cx="22" cy="22" r="2" />
           </svg>
-          Educational tours
+          Locreation
         </Link>
         {status === "signedIn" && user && (
           <p className="signed-in-account">
@@ -50,13 +50,13 @@ export function Landing() {
     <div className="welcome">
       <div className="welcome-copy">
         <h1>
-          Turn a place into
-          <br />a{" "}
-          <span className="welcome-highlight">learning experience.</span>
+          Turn places into
+          <br />
+          <span className="welcome-highlight">experiences.</span>
         </h1>
         <p>
-          Create an educational tour with checkpoints, photos and activities.
-          Share a link and let learners find their own way.
+          Create a tour with checkpoints, photos and activities. Share a link
+          and let visitors explore at their own pace.
         </p>
       </div>
       <div className="welcome-actions">

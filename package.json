@@ -1,7 +1,7 @@
 {
-  "name": "finalyearproject",
+  "name": "locreation",
   "version": "1.0.0",
-  "description": "",
+  "description": "Create and share location experiences with checkpoints, photos and activities.",
   "main": "index.js",
   "directories": {
     "doc": "docs",

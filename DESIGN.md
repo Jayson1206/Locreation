@@ -1,4 +1,6 @@
-# Design
+# Design: Locreation
+
+Brand: Locreation, combining location and creation. Tagline: Turn places into experiences. The shared header, home page, sign-in page and browser tab use this name; the route symbol is also the favicon. Branding covers location experiences broadly while the current authoring fields and FYP evaluation remain focused on educational tours.
 
 The user requested more character and colours beyond green. The existing manual authoring and learner workflows retain their structure, while the palette and typography are broadened across the working website.
 
