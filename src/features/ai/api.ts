@@ -73,22 +73,32 @@ export async function prepareGeneration(
   preparationId: string,
   signal?: AbortSignal,
 ) {
-  return z.object({ requestId: z.uuid(), expiresAt: z.iso.datetime() }).parse(
-    await invoke(
-      {
-        action: "prepare",
-        tourId: bundle.draft.id,
-        draftRevision: bundle.draft.revision,
-        contextRevision: bundle.contextRevision,
-        proposalId,
-        proposalVersion,
-        preparationId,
-        scope,
-        testConsent: true,
-      },
-      signal,
-    ),
-  );
+  const result = z
+    .object({
+      requestId: z.uuid(),
+      expiresAt: z.iso.datetime({ offset: true }),
+    })
+    .safeParse(
+      await invoke(
+        {
+          action: "prepare",
+          tourId: bundle.draft.id,
+          draftRevision: bundle.draft.revision,
+          contextRevision: bundle.contextRevision,
+          proposalId,
+          proposalVersion,
+          preparationId,
+          scope,
+          testConsent: true,
+        },
+        signal,
+      ),
+    );
+  if (!result.success)
+    throw Error(
+      "The AI request response was invalid. Your draft has not changed. Check the same request before trying again.",
+    );
+  return result.data;
 }
 const generationSchema = z.union([
   z.object({ status: z.literal("ready"), proposal: aiProposalSchema }),
