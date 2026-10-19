@@ -274,8 +274,12 @@ export function draftReducer(
             )
           : checkpoints,
       };
+      const inputs = coordinateInputs(content),
+        beforeInputs = coordinateInputs(before);
+      for (const [id, input] of Object.entries(state.inputs))
+        if (inputs[id] && !same(input, beforeInputs[id])) inputs[id] = input;
       return draftReducer(
-        { ...state, content },
+        { ...state, content, inputs },
         {
           ...action,
           type: "saved",
