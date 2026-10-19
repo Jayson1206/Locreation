@@ -24,6 +24,10 @@ test("optional hosted photo comparison uses real references without uploading th
   await expect(
     page.getByText("Visual similarities found", { exact: true }),
   ).toBeVisible({ timeout: 25000 });
+  await page
+    .getByText("Visual similarities found", { exact: true })
+    .scrollIntoViewIfNeeded();
+  await page.screenshot({ path: test.info().outputPath("matching-live.png") });
   for (const request of requests) {
     const url = new URL(request.url);
     if (request.method === "GET") {

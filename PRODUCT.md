@@ -16,7 +16,7 @@ Authors create educational tours on laptops or phones. Learners view shared tour
 
 ## Product Purpose
 
-Manually create, save, preview and publish tours. A learner can read every checkpoint and use photos, directions and pins to find it.
+Create, save, preview and publish location experiences manually, with optional reviewed AI text proposals for approved adult development testing. A learner can read every checkpoint and use photos, directions and pins to find it.
 
 ## Operating Context
 
@@ -24,11 +24,11 @@ FYP prototype, including outdoor phone viewing. All checkpoints remain accessibl
 
 ## Capabilities and Constraints
 
-Private drafts, explicit publication updates at stable links, optional activity prompts, no answer collection, no AI/image matching, no payment cards. See approved specification.
+Private drafts, explicit publication updates at stable links, optional activity prompts, no answer collection, development-only AI source/review/Apply, optional local experimental photo matching, no payment cards. See approved specification.
 
 ## Evidence on Hand
 
-Approved 6 October design and implementation plan. No verified campus content or brand assets supplied. Sample data stays explicitly fictional and test-only.
+Approved 6 October manual baseline and19 October combined AI/matching design and plans, implemented20 October. No verified campus content or brand assets supplied. Sample data stays explicitly fictional and test-only.
 
 ## Product Principles
 

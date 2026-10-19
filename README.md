@@ -8,7 +8,9 @@ The previous address, https://fyp-educational-tours.pages.dev, remains available
 
 Locreation lets authors sign in with Google, create checkpoints, write guidance and learning content, upload photos, and pin places on a map. Save a private draft, preview it, then publish a stable link. Learners open that link without signing in and can visit any checkpoint. Start and Finish indicate the suggested order. GPS never controls access.
 
-This implementation intentionally excludes AI assistance and checkpoint image matching. It is a separate application from the older Fieldnotes prototype.
+The manual workflow now includes development-only Gemini authoring suggestions and optional on-device checkpoint photo comparison. AI suggestions require review and explicit Apply; publishing stays separate. Matching is experimental and never gates access. It is a separate application from the older Fieldnotes prototype.
+
+See [trying the features](docs/trying-ai-and-photo-matching.md), [release verification](docs/combined-release-2026-10-20.md) and [evaluation budget](docs/evaluation-ai-budget.md).
 
 ## Run locally
 

@@ -90,3 +90,11 @@ Branch feat/ai-authoring-photo-matching contains the approved manual-preserving 
 Before declaring release: finish the fresh whole-branch review, repair only proven baseline history, apply the AI forward migration, deploy generation with access disabled, deploy both compatible readers with matching false, apply the matching migration, enable matching on both origins, run controlled whole/scoped Gemini calls and hosted ownership/concurrency checks, then record actual evidence. Never rerun completed implementation tasks because these release steps remain.
 
 Physical-phone photo comparison and a real-location accuracy dataset are still unverified. Field checklist: same checkpoint from changed light/angle/distance; unrelated places; visually similar signs/facades; blank/blurry input; cancelled/unsupported attempts. Record similarities/unconfirmed/error separately and keep every checkpoint available. Do not claim calibrated accuracy or study readiness.
+
+## Combined release completed, 20 October 2026
+
+Final fresh checks:117 app,33 database,27 server,10 backup/report and13 local Chromium tests pass. Each hosted origin passed19 full-suite checks with one intentional duplicate tablet skip. Live whole and selected-section Gemini generation, edited selective Apply, reload, ownership/anonymous/overlapping RPC checks, reference opt-in/out, publication isolation, old-payload preservation and stale signing passed. These counts supersede historical manual-only counts.
+
+Final frontend deployments are ea8cd791 on Locreation and80ddf953 on the preserved old address. Generation includes the scoped-schema correction from9de4990. The shared fictional matching demo is https://locreation.pages.dev/t/5539d358-aec5-41a6-b6e4-8b5b8cf39daa.
+
+The release evidence, corrections, advisor interpretation and limits are in combined-release-2026-10-20.md. The guide is trying-ai-and-photo-matching.md and the RM100 comparison is evaluation-ai-budget.md. The source branch remains feat/ai-authoring-photo-matching; no merge or push was performed. No billing is enabled. Physical-phone comparison and field accuracy remain unverified, as do participant-study provider/storage/access/retention arrangements.

@@ -1,6 +1,6 @@
 # Setup
 
-Repository: C:\Users\User\Downloads\Github\FinalYearProject. Branch: feat/manual-tour-website.
+Repository: C:\Users\User\Downloads\Github\FinalYearProject. Branch: feat/ai-authoring-photo-matching.
 
 Website brand: Locreation. Tagline: Turn places into experiences. The primary Pages address is https://locreation.pages.dev. The previous Pages project remains available for existing links. Supabase and Google project/client labels and the MapTiler key label remain historical service identifiers.
 

@@ -18,4 +18,4 @@ Editor: overview, checkpoint details, location guidance, learning content and ph
 
 Learners: a blue introduction section leads into the route and white reading panel. Start/Finish labels and checkpoint numbers retain their actual meaning. Desktop route and map sit beside content; tablet and phone use the native chooser with content before map. Current pins use coral, other pins navy. Activity prompts use amber. Every checkpoint remains freely accessible regardless of order or GPS, including map/photo/permission failure. Keep all map attribution and the provider logo.
 
-The landing page uses the same typography and a blue introduction area with a coral emphasis and action. AI assistance and image matching remain outside this release.
+The landing page uses the same typography and a blue introduction area with a coral emphasis and action. The20 October extension adds private brief controls, a field-by-field AI review and optional blue photo comparison panels. Existing typography/palette remain. Matching feedback uses mint for similarities and amber for unconfirmed results, with readable text and unrestricted navigation.

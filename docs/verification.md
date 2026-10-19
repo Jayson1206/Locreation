@@ -124,3 +124,11 @@ One combined desktop/mobile screenshot batch and the single UI detector found no
 Hosted preflight compared all five original migration effects with the live catalog: four tables,33 columns,25 constraints,nine indexes,three policies and15 functions, including signatures, privileges and empty search paths. All bodies matched after CRLF/LF normalization. Live PostgreSQL17 versus local PGlite18 NOT NULL representation and platform default privileges were explicitly accounted for. Migration history was absent before release. A baseline backup containing13 tours,22 checkpoints,four publications andfive processed JPEGs passed hashes, a second source read and a local exact-value restore; hosted disaster restoration remains untested.
 
 Release deployment IDs, final fresh test counts, live Gemini results, hosted overlapping RPC reports, advisors and remaining limitations must be recorded after the independent review and rollout. No live-AI or new physical-device success is implied by these local results.
+
+## Combined release completed, 20 October 2026
+
+Final fresh checks:117 app,33 database,27 server,10 backup/report and13 local Chromium tests pass. Each hosted origin passed19 full-suite checks with one intentional duplicate tablet skip. Live whole and selected-section Gemini generation, edited selective Apply, reload, ownership/anonymous/overlapping RPC checks, reference opt-in/out, publication isolation, old-payload preservation and stale signing passed. These counts supersede historical manual-only counts.
+
+Final frontend deployments are ea8cd791 on Locreation and80ddf953 on the preserved old address. Generation includes the scoped-schema correction from9de4990. The shared fictional matching demo is https://locreation.pages.dev/t/5539d358-aec5-41a6-b6e4-8b5b8cf39daa.
+
+The release evidence, corrections, advisor interpretation and limits are in combined-release-2026-10-20.md. The guide is trying-ai-and-photo-matching.md and the RM100 comparison is evaluation-ai-budget.md. The source branch remains feat/ai-authoring-photo-matching; no merge or push was performed. No billing is enabled. Physical-phone comparison and field accuracy remain unverified, as do participant-study provider/storage/access/retention arrangements.
