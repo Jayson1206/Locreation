@@ -38,3 +38,19 @@ it("rejects malformed headers, unsupported formats, source byte overflow and dec
     validateImageFile(file as unknown as globalThis.File),
   ).rejects.toThrow("10 MB");
 });
+it("matching can impose a 16MP and 10MB header limit without changing upload defaults", () => {
+  const data = bytes("transparent.png").slice(),
+    view = new DataView(data.buffer);
+  view.setUint32(16, 5000);
+  view.setUint32(20, 4000);
+  expect(inspectImage(data).width).toBe(5000);
+  expect(() =>
+    inspectImage(data, { maxPixels: 16000000, maxBytes: 10000000 }),
+  ).toThrow("16");
+  expect(() =>
+    inspectImage(new Uint8Array(10000001), {
+      maxPixels: 16000000,
+      maxBytes: 10000000,
+    }),
+  ).toThrow("10 MB");
+});

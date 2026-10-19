@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Local matching runtime checks</title>
+  </head>
+  <body>
+    <h1>Fictional photo comparison harness</h1>
+    <label
+      >Optional fixture file<input
+        id="query"
+        type="file"
+        accept="image/jpeg,image/png,image/webp" /></label
+    ><button id="start">Prepare fictional photo</button
+    ><button id="compare" disabled>Check runtime</button>
+    <p id="status" role="status">idle</p>
+    <p id="runtime">not started</p>
+    <img id="preview" alt="Fictional query preview" />
+    <script type="module" src="./matching-harness.ts"></script>
+  </body>
+</html>

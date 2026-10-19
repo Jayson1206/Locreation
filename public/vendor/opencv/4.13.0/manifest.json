@@ -1,0 +1,9 @@
+{
+  "version": "4.13.0",
+  "build": "Official OpenCV prebuilt, classic worker required; baseline WASM memory 128 MiB",
+  "license": "Apache-2.0",
+  "source": "https://docs.opencv.org/4.13.0/opencv.js",
+  "sha256": "63366510248adf3a7eddf3e793dd825404efb7df3749f4d6f8557c7fa4ca8aa0",
+  "bytes": 10964323,
+  "wasm": "embedded in official opencv.js"
+}

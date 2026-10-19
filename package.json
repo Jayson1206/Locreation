@@ -8,8 +8,8 @@
     "test": "tests"
   },
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
+    "dev": "node scripts/build-matching-worker.mjs && vite --host 127.0.0.1",
+    "build": "node scripts/build-matching-worker.mjs && tsc --noEmit && vite build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -22,7 +22,8 @@
     "verify:backup": "node scripts/verify-backup.mjs",
     "test:hosted": "node scripts/verify-hosted-report.mjs",
     "build:hosted-checks": "node scripts/build-live-checks.mjs",
-    "test:reports": "node --test scripts/tests/*.test.mjs"
+    "test:reports": "node --test scripts/tests/*.test.mjs",
+    "build:matching-worker": "node scripts/build-matching-worker.mjs"
   },
   "keywords": [],
   "author": "",

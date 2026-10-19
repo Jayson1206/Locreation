@@ -4,6 +4,7 @@ export default ts.config(
   {
     ignores: [
       "dist/**",
+      "public/vendor/**",
       ".private/**",
       "test-results/**",
       "node_modules/**",

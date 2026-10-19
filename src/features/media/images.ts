@@ -5,20 +5,20 @@ type ImageInfo = {
 };
 const text = (bytes: Uint8Array, start: number, length: number) =>
   new TextDecoder().decode(bytes.subarray(start, start + length));
-function dimensions(info: ImageInfo): ImageInfo {
+function dimensions(info: ImageInfo, maxPixels = 40_000_000): ImageInfo {
   if (
     info.width < 1 ||
     info.height < 1 ||
     info.width > 20000 ||
     info.height > 20000 ||
-    info.width * info.height > 40_000_000
+    info.width * info.height > maxPixels
   )
     throw Error(
-      "This image has too many pixels. Use a smaller photo (up to 40 megapixels).",
+      `This image has too many pixels. Use a smaller photo (up to ${maxPixels / 1000000} megapixels).`,
     );
   return info;
 }
-export function inspectImage(bytes: Uint8Array): ImageInfo {
+function inspectHeader(bytes: Uint8Array): ImageInfo {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const invalid = () => {
     throw Error(
@@ -122,6 +122,14 @@ export function inspectImage(bytes: Uint8Array): ImageInfo {
     return invalid();
   }
   return invalid();
+}
+export function inspectImage(
+  bytes: Uint8Array,
+  limits = { maxPixels: 40_000_000, maxBytes: 10_000_000 },
+): ImageInfo {
+  if (bytes.length > limits.maxBytes)
+    throw Error("Choose a photo smaller than 10 MB.");
+  return dimensions(inspectHeader(bytes), limits.maxPixels);
 }
 export async function validateImageFile(file: File): Promise<ImageInfo> {
   if (file.size > 10_000_000) throw Error("Choose a photo smaller than 10 MB.");

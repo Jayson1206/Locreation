@@ -4,3 +4,6 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+
+/vendor/matching-worker.js
+  Cache-Control: no-cache

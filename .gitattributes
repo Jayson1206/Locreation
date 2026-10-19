@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Keep the verified vendor artifact byte-for-byte identical across Windows checkouts.
+public/vendor/opencv/4.13.0/opencv.js binary
