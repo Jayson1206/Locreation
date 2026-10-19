@@ -18,6 +18,7 @@ export async function loadMatchingReferences(
           tourId: identity.tourId,
           assetIds: identity.assetIds,
         },
+    signal,
   );
   signal.throwIfAborted();
   if (

@@ -1507,3 +1507,59 @@ input[type="file"]::file-selector-button {
 .ai-editor-region[hidden] {
   display: none;
 }
+
+.photo-match-panel {
+  background: var(--blue-soft);
+  color: var(--navy);
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  margin: 1.75rem 0;
+}
+.photo-match-panel h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+.photo-match-panel > p {
+  margin: 0 0 1rem;
+  max-width: 68ch;
+}
+.photo-match-workspace {
+  padding-top: 1rem;
+}
+.photo-match-workspace > button {
+  margin: 0.5rem 0.5rem 0 0;
+}
+.photo-match-preview {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin: 1rem 0;
+}
+.photo-match-result {
+  padding: 1rem;
+  margin-top: 1rem;
+  border-radius: 12px;
+}
+.photo-match-result h4 {
+  margin: 0 0 0.4rem;
+}
+.photo-match-result p {
+  margin: 0;
+}
+.matching-similarities {
+  background: var(--mint-soft);
+  color: #20503a;
+}
+.matching-unconfirmed {
+  background: var(--amber-soft);
+  color: #654312;
+}
+@media (max-width: 640px) {
+  .photo-match-workspace > button {
+    width: 100%;
+    margin-right: 0;
+  }
+}

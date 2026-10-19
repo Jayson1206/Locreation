@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PhotoError } from "../media/api";
 import { inspectImage } from "../media/images";
 import { loadMatchingReferences, type MatchingReference } from "./references";
 import type { MatchingIdentity, MatchResult } from "./types";
@@ -15,6 +16,7 @@ type Options = {
 type State = {
   phase: "idle" | "preparing" | "ready" | "comparing" | "result" | "error";
   message: string | null;
+  reloadRequired?: boolean;
 };
 const workerMessages: Record<string, string> = {
   unsupported:
@@ -72,11 +74,11 @@ export function usePhotoMatching(
     setResult(null);
     update({ phase: "idle", message: null });
   }
-  function fail(message: string) {
+  function fail(message: string, reloadRequired = false) {
     cleanup();
     setPreviewUrl(null);
     setResult(null);
-    update({ phase: "error", message });
+    update({ phase: "error", message, reloadRequired });
   }
   function startTimer() {
     stopTimer();
@@ -216,13 +218,18 @@ export function usePhotoMatching(
         { type: "compare", operationId: id, identity, references },
         references.map((item) => item.bytes),
       );
-    } catch {
+    } catch (error) {
       if (
         id === operation.current &&
         key === latestKey.current &&
         !abort.signal.aborted
       )
-        fail(workerMessages.reference_unavailable);
+        fail(
+          error instanceof PhotoError && error.code === "publication_changed"
+            ? "This published tour changed. Reload it before comparing the current reference photos."
+            : workerMessages.reference_unavailable,
+          error instanceof PhotoError && error.code === "publication_changed",
+        );
     }
   }
   return {

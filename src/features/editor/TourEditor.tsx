@@ -1,6 +1,7 @@
+import { readConfig } from "../../lib/config";
 import { AiAuthoringPanel } from "../ai/AiProposalReview";
 import { AuthoringBrief } from "../ai/AuthoringBrief";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useBlocker, useParams } from "react-router-dom";
 import { newCheckpoint, type TourSummary } from "../../domain/tour";
 import { validateContent, type ValidationIssue } from "../../domain/validation";
@@ -12,6 +13,11 @@ import { useDraft } from "./useDraft";
 import { PhotoPicker } from "./PhotoPicker";
 import { CheckpointMap } from "../maps/CheckpointMap";
 import { PhotoGallery } from "../media/PhotoGallery";
+const DraftPhotoMatchPanel = lazy(() =>
+  import("../matching/PhotoMatchPanel").then((module) => ({
+    default: module.DraftPhotoMatchPanel,
+  })),
+);
 export function TourEditor() {
   const { tourId = "" } = useParams();
   return <Editor key={tourId} tourId={tourId} />;
@@ -360,6 +366,23 @@ function Editor({ tourId }: { tourId: string }) {
               mode="viewer"
               onSelect={setSelected}
             />
+          }
+          renderMatching={
+            readConfig().enablePhotoMatching
+              ? (checkpoint) => (
+                  <Suspense
+                    fallback={
+                      <p role="status">Loading optional photo comparison…</p>
+                    }
+                  >
+                    <DraftPhotoMatchPanel
+                      draft={draft}
+                      checkpoint={checkpoint}
+                      uploading={uploading}
+                    />
+                  </Suspense>
+                )
+              : undefined
           }
           renderPhotos={(c) => (
             <PhotoGallery

@@ -1,3 +1,4 @@
+import { PhotoError } from "../../src/features/media/api";
 import { act, renderHook } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { File as NodeFile } from "node:buffer";
@@ -163,4 +164,25 @@ it("a blocked worker reports an optional-feature fallback without exposing imple
   });
   expect(hook.result.current.state.message).toMatch(/continue exploring/);
   expect(hook.result.current.state.message).not.toMatch(/constructor/);
+});
+it("changed publication signing clears the query and requests a reload rather than comparing stale references", async () => {
+  const hook = renderHook(() =>
+    usePhotoMatching(identity, {
+      createWorker,
+      loadReferences: async () => {
+        throw new PhotoError("publication_changed", "Published tour changed");
+      },
+    }),
+  );
+  await act(async () => {
+    await hook.result.current.prepare(file());
+  });
+  act(() => worker.emit("preview", { blob: new Blob(["preview"]) }));
+  await act(async () => {
+    await hook.result.current.compare();
+  });
+  expect(hook.result.current.state.reloadRequired).toBe(true);
+  expect(worker.terminate).toHaveBeenCalledOnce();
+  expect(worker.messages).toHaveLength(1);
+  expect(hook.result.current.result).toBe(null);
 });

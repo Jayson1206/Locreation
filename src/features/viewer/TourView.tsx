@@ -11,6 +11,7 @@ type Props = {
   onSelect: (id: string) => void;
   map?: ReactNode;
   renderPhotos?: (checkpoint: Checkpoint) => ReactNode;
+  renderMatching?: (checkpoint: Checkpoint) => ReactNode;
 };
 export function TourView({
   content,
@@ -18,6 +19,7 @@ export function TourView({
   onSelect,
   map,
   renderPhotos,
+  renderMatching,
 }: Props) {
   const index = content.checkpoints.findIndex(
     (c) => c.id === selectedCheckpointId,
@@ -103,6 +105,7 @@ export function TourView({
                 checkpoint={selected}
                 photos={renderPhotos?.(selected)}
               />
+              {renderMatching?.(selected)}
               <nav className="step-navigation" aria-label="Suggested order">
                 <button
                   className="secondary"

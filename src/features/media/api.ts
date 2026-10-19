@@ -22,6 +22,14 @@ const messages: Record<string, string> = {
   temporarily_unavailable:
     "The photo service is unavailable. Please try again.",
 };
+export class PhotoError extends Error {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 async function failure(response: Response): Promise<Error> {
   let code = "";
   try {
@@ -29,7 +37,8 @@ async function failure(response: Response): Promise<Error> {
   } catch {
     /* Unavailable upstream response. */
   }
-  return Error(
+  return new PhotoError(
+    code,
     messages[code] ?? "The photo could not be loaded. Please try again.",
   );
 }
@@ -52,10 +61,14 @@ export async function uploadPhoto(
   }
   return z.object({ assetId: z.uuid() }).parse(data);
 }
-export async function signPhotos(request: SignRequest): Promise<SignedMedia[]> {
+export async function signPhotos(
+  request: SignRequest,
+  signal?: AbortSignal,
+): Promise<SignedMedia[]> {
   if (request.mode === "author") {
     const { data, error } = await supabase.functions.invoke("sign-photos", {
       body: request,
+      signal,
     });
     if (error) {
       if (error.context instanceof Response) throw await failure(error.context);
@@ -68,6 +81,7 @@ export async function signPhotos(request: SignRequest): Promise<SignedMedia[]> {
     config.supabaseUrl + "/functions/v1/sign-photos",
     {
       method: "POST",
+      signal,
       cache: "no-store",
       headers: {
         apikey: config.publishableKey,
