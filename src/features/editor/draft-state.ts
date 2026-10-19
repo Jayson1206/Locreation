@@ -47,7 +47,7 @@ export type DraftAction =
   | { type: "coordinates"; id: string; input: CoordinateInput }
   | { type: "saving" }
   | {
-      type: "saved";
+      type: "saved" | "applied";
       draft: TourDraft;
       submitted: TourContent;
       submittedInputs?: CoordinateInputs;
@@ -223,6 +223,66 @@ export function draftReducer(
     }
     case "saving":
       return { ...state, status: "saving", message: null };
+    case "applied": {
+      if (!state.content) return state;
+      const before = action.submitted,
+        applied = action.draft.content;
+      const current = state.content;
+      const fields = [
+        "title",
+        "locationDescription",
+        "explanation",
+        "activityPrompt",
+      ] as const;
+      const checkpoints = current.checkpoints.map((checkpoint) => {
+        const base = before.checkpoints.find(
+          (item) => item.id === checkpoint.id,
+        );
+        const result = applied.checkpoints.find(
+          (item) => item.id === checkpoint.id,
+        );
+        if (!base || !result) return checkpoint;
+        const merged = {
+          ...checkpoint,
+          coordinates: same(checkpoint.coordinates, base.coordinates)
+            ? result.coordinates
+            : checkpoint.coordinates,
+          photos: same(checkpoint.photos, base.photos)
+            ? result.photos
+            : checkpoint.photos,
+        };
+        for (const field of fields)
+          if (checkpoint[field] === base[field]) merged[field] = result[field];
+        return merged;
+      });
+      const sameOrder = same(
+        current.checkpoints.map((item) => item.id),
+        before.checkpoints.map((item) => item.id),
+      );
+      const content = {
+        ...current,
+        title: current.title === before.title ? applied.title : current.title,
+        introduction:
+          current.introduction === before.introduction
+            ? applied.introduction
+            : current.introduction,
+        checkpoints: sameOrder
+          ? applied.checkpoints.map(
+              (item) =>
+                checkpoints.find((checkpoint) => checkpoint.id === item.id) ??
+                item,
+            )
+          : checkpoints,
+      };
+      return draftReducer(
+        { ...state, content },
+        {
+          ...action,
+          type: "saved",
+          submitted: before,
+        },
+      );
+    }
     case "saved": {
       const unchanged =
         same(state.content, action.submitted) &&

@@ -151,3 +151,51 @@ it("prunes source selections when a checkpoint photo is removed without losing i
   });
   expect(state.contextDirty).toBe(true);
 });
+it("Apply merges accepted fields while retaining only the text typed after submission", () => {
+  const submitted = fixture();
+  let state = draftReducer(initialDraftState, {
+    type: "loaded",
+    draft: { ...draft, content: submitted },
+  });
+  state = draftReducer(state, {
+    type: "edit",
+    content: { ...submitted, title: "Newer manual title" },
+  });
+  const applied = {
+    ...submitted,
+    title: "AI title",
+    introduction: "Accepted AI introduction",
+  };
+  state = draftReducer(state, {
+    type: "applied",
+    draft: { ...draft, revision: 2, content: applied },
+    submitted,
+  });
+  expect(state.content?.title).toBe("Newer manual title");
+  expect(state.content?.introduction).toBe("Accepted AI introduction");
+  expect(state.content?.checkpoints).toEqual(submitted.checkpoints);
+  expect(state.dirty).toBe(true);
+});
+it("an Apply receipt returning a newer current bundle safely includes later server checkpoints", () => {
+  const before = fixture();
+  const later = {
+    ...before,
+    checkpoints: [
+      ...before.checkpoints,
+      { ...before.checkpoints[0], id: "00000000-0000-4000-8000-000000000099" },
+    ],
+  };
+  const state = draftReducer(
+    draftReducer(initialDraftState, {
+      type: "loaded",
+      draft: { ...draft, content: before },
+    }),
+    {
+      type: "applied",
+      draft: { ...draft, revision: 3, content: later },
+      submitted: before,
+    },
+  );
+  expect(state.content).toEqual(later);
+  expect(state.dirty).toBe(false);
+});

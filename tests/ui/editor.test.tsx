@@ -1,3 +1,7 @@
+vi.mock("../../src/features/ai/api", () => ({
+  getCapabilities: async () => ({ enabled: false }),
+  getProposal: async () => null,
+}));
 import {
   parseAuthoringContext,
   type AuthoringContext,

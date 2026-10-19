@@ -1,3 +1,4 @@
+import { AiAuthoringPanel } from "../ai/AiProposalReview";
 import { AuthoringBrief } from "../ai/AuthoringBrief";
 import { useEffect, useState } from "react";
 import { Link, useBlocker, useParams } from "react-router-dom";
@@ -26,8 +27,9 @@ function Editor({ tourId }: { tourId: string }) {
     [discard, setDiscard] = useState(false),
     [withdraw, setWithdraw] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [reviewDirty, setReviewDirty] = useState(false);
   const hasUnsavedChanges = draft.dirty || draft.contextDirty;
-  const blocker = useBlocker(hasUnsavedChanges || uploading);
+  const blocker = useBlocker(hasUnsavedChanges || uploading || reviewDirty);
   useEffect(() => {
     if (!uploading) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -339,7 +341,8 @@ function Editor({ tourId }: { tourId: string }) {
           <p>
             You have unfinished changes or an upload. Leaving cancels any
             selected file. Saved recovery covers text and photo references. Stay
-            here to save, or leave with a recovery copy in this tab.
+            here to save, or leave with a recovery copy in this tab. Unapplied
+            AI review edits are not included in recovery.
           </p>
           <button onClick={() => blocker.reset()}>Stay and edit</button>{" "}
           <button onClick={() => blocker.proceed()}>Leave page</button>
@@ -482,6 +485,14 @@ function Editor({ tourId }: { tourId: string }) {
           </div>
         </div>
       )}
+      <div hidden={preview} className="ai-editor-region">
+        <AiAuthoringPanel
+          key={draft.ownerKey}
+          draft={draft}
+          uploading={uploading}
+          onReviewDirtyChange={setReviewDirty}
+        />
+      </div>
     </section>
   );
 }

@@ -219,7 +219,7 @@ export function useDraft(tourId: string) {
     submitted: { content: TourContent; context: AuthoringContext },
   ) {
     dispatch({
-      type: "saved",
+      type: "applied",
       draft: bundle.draft,
       context: bundle.context,
       contextRevision: bundle.contextRevision,
