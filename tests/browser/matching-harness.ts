@@ -5,7 +5,7 @@ const identity = {
   shareId: "fictional",
   revision: 1,
   checkpointId: "fictional-sign",
-  assetIds: [],
+  assetIds: [] as string[],
 };
 let operationId = "";
 const status = document.querySelector("#status")!,
@@ -15,6 +15,11 @@ document.querySelector("#start")!.addEventListener("click", async () => {
   worker?.terminate();
   if (url) URL.revokeObjectURL(url);
   compare.disabled = true;
+  identity.assetIds = Array.from(
+    document.querySelector<HTMLInputElement>("#references")!.files ?? [],
+    (_, index) => "fixture_" + index,
+  );
+  document.querySelector("#result")!.textContent = "";
   worker = new Worker("/vendor/matching-worker.js");
   operationId = crypto.randomUUID();
   worker.onerror = () => {
@@ -32,6 +37,8 @@ document.querySelector("#start")!.addEventListener("click", async () => {
     if (type === "ready")
       runtime.textContent =
         "runtime ready: ORB, knnMatch and findHomography exercised";
+    if (type === "result")
+      document.querySelector("#result")!.textContent = event.data.status;
     if (type === "error") status.textContent = "error: " + event.data.code;
   };
   const canvas = document.createElement("canvas");
@@ -55,11 +62,17 @@ document.querySelector("#start")!.addEventListener("click", async () => {
       new File([blob], "fictional.png", { type: "image/png" }),
   });
 });
-compare.addEventListener("click", () => {
-  worker?.postMessage({
-    type: "compare",
-    identity,
-    operationId,
-    references: [],
-  });
+compare.addEventListener("click", async () => {
+  const references = [];
+  for (const [index, file] of Array.from(
+    document.querySelector<HTMLInputElement>("#references")!.files ?? [],
+  ).entries())
+    references.push({
+      assetId: "fixture_" + index,
+      bytes: await file.arrayBuffer(),
+    });
+  worker?.postMessage(
+    { type: "compare", identity, operationId, references },
+    references.map((item) => item.bytes),
+  );
 });

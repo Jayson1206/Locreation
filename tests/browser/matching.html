@@ -11,7 +11,15 @@
         id="query"
         type="file"
         accept="image/jpeg,image/png,image/webp" /></label
-    ><button id="start">Prepare fictional photo</button
+    ><label
+      >Reference fixtures<input
+        id="references"
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/webp"
+    /></label>
+    <p id="result"></p>
+    <button id="start">Prepare fictional photo</button
     ><button id="compare" disabled>Check runtime</button>
     <p id="status" role="status">idle</p>
     <p id="runtime">not started</p>

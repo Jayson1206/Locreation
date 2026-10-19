@@ -80,11 +80,11 @@ usePhotoMatching(identity:MatchingIdentity|null) exposes prepare(file:File):Prom
 
 Initial provisional settings: ORB1,000features, Hamming nearest-neighbor descriptor matching with0.75 ratio, at least12 candidate matches, RANSAC reprojection threshold3pixels, at least10 inliers, inlier fraction at least0.5 and inlier extent covering at least10% of each image on both axes. Reject missing, non-finite or singular homography and self-intersecting projected corners. A single eligible reference satisfying all criteria produces similarities; every other evidence outcome is unconfirmed. These are tunable/versioned heuristics, not calibrated accuracy. Repetitive patterns/lookalikes remain a documented limitation.
 
-- [ ] Write failing pure decision tests at threshold boundaries, zero descriptors, repeated/degenerate correspondences, invalid matrix, absent references and all-unconfirmed output. Assert no divide-by-zero, no NaN acceptance and no exception from a blank image.
-- [ ] Run npm.cmd test -- tests/unit/matching-decision.test.ts; expect missing matcher decisions before implementation. Add actual-WASM browser pair tests using the local harness.
-- [ ] Implement grayscale/ORB descriptors, nearest-neighbor filtering, geometric verification and spatial checks. Free Mat/keypoint/match/mask objects for each reference even on exception. Stop after the first acceptable reference and retain no raw query image after clearing the attempt. Keep thresholds as one versioned constant, not a model-selection UI or configurable platform.
-- [ ] Run targeted Vitest plus npx.cmd playwright test --config playwright.matching.config.ts. Require perspective fixture similarities, unrelated/plain fixtures unconfirmed, and worker cleanup/deadline cases passing on the actual runtime. If fixtures fail, investigate mechanics; do not lower thresholds merely to label a real location verified.
-- [ ] Commit: feat: compare checkpoint photos using experimental ORB geometry.
+- [x] Write failing pure decision tests at threshold boundaries, zero descriptors, repeated/degenerate correspondences, invalid matrix, absent references and all-unconfirmed output. Assert no divide-by-zero, no NaN acceptance and no exception from a blank image.
+- [x] Run npm.cmd test -- tests/unit/matching-decision.test.ts; expect missing matcher decisions before implementation. Add actual-WASM browser pair tests using the local harness.
+- [x] Implement grayscale/ORB descriptors, nearest-neighbor filtering, geometric verification and spatial checks. Free Mat/keypoint/match/mask objects for each reference even on exception. Stop after the first acceptable reference and retain no raw query image after clearing the attempt. Keep thresholds as one versioned constant, not a model-selection UI or configurable platform.
+- [x] Run targeted Vitest plus npx.cmd playwright test --config playwright.matching.config.ts. Require perspective fixture similarities, unrelated/plain fixtures unconfirmed, and worker cleanup/deadline cases passing on the actual runtime. If fixtures fail, investigate mechanics; do not lower thresholds merely to label a real location verified.
+- [x] Commit: feat: compare checkpoint photos using experimental ORB geometry.
 
 ### Task 4: Optional visitor and author-preview integration
 

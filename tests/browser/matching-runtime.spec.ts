@@ -25,6 +25,7 @@ test("runtime worker normalizes a photo and executes the real ORB, KNN and homog
   await expect(page.locator("#runtime")).toContainText("runtime ready", {
     timeout: 25000,
   });
+  await expect(page.locator("#result")).toHaveText("unconfirmed");
   expect(
     requests.some((url) => url.includes("/vendor/opencv/4.13.0/opencv.js")),
   ).toBe(true);

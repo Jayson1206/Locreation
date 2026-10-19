@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { compareReferences, MATCHER_VERSION } from "./matcher";
 import { inspectImage } from "../media/images";
 import type { Cv, NativeAllocation } from "./opencv-types";
 import type { MatchingIdentity } from "./types";
@@ -95,7 +96,8 @@ function loadCv(): Promise<{ cv: Cv }> {
 async function pixels(
   blob: Blob,
   maxPixels: number,
-): Promise<{ image: ImageData; preview: Blob }> {
+  previewNeeded = true,
+): Promise<{ image: ImageData; preview: Blob | null }> {
   if (
     typeof createImageBitmap !== "function" ||
     typeof OffscreenCanvas !== "function"
@@ -124,7 +126,9 @@ async function pixels(
     const image = context.getImageData(0, 0, canvas.width, canvas.height);
     return {
       image,
-      preview: await canvas.convertToBlob({ type: "image/jpeg", quality: 0.8 }),
+      preview: previewNeeded
+        ? await canvas.convertToBlob({ type: "image/jpeg", quality: 0.8 })
+        : null,
     };
   } finally {
     bitmap.close();
@@ -156,10 +160,40 @@ scope.onmessage = async (event) => {
       current.operationId === message.operationId &&
       JSON.stringify(current.identity) === JSON.stringify(message.identity)
     ) {
-      await loadCv();
+      const references = message.references ?? [];
+      if (
+        references.length > 5 ||
+        references.length !== message.identity.assetIds.length ||
+        new Set(references.map((item) => item.assetId)).size !==
+          references.length ||
+        references.some(
+          (item) =>
+            !message.identity.assetIds.includes(item.assetId) ||
+            item.bytes.byteLength < 1 ||
+            item.bytes.byteLength > 2_000_000,
+        )
+      )
+        throw Error("reference_unavailable");
+      const { cv } = await loadCv();
       emit("ready", message);
-      // Algorithm integration follows in Task3; no provisional positive result is emitted here.
-      throw Error("processing_error");
+      const query = current.query;
+      async function* decodedReferences() {
+        for (const reference of references) {
+          emit("progress", message);
+          const decoded = await pixels(
+            new Blob([reference.bytes], { type: "image/jpeg" }),
+            2_560_000,
+            false,
+          );
+          yield { assetId: reference.assetId, pixels: decoded.image };
+        }
+      }
+      const result = await compareReferences(query, decodedReferences(), cv);
+      current = null;
+      emit("result", message, {
+        status: result.status,
+        methodVersion: MATCHER_VERSION,
+      });
     }
   } catch (error) {
     const code =
