@@ -80,3 +80,13 @@ npm.cmd run test:hosted -- .private/foreign-report.json
 ```
 
 These commands validate the reports from the actual browser runs, not new network execution. Reports must be successful, match this project and be less than 24 hours old. The execution-ledger ruling replaces private-session capture with browser-run verification. Automated tests do not establish physical-phone behavior.
+
+## AI authoring and optional photo comparison
+
+The approved implementation uses server-side Gemini structured text proposals and a separate local OpenCV worker. Set GEMINI_API_KEY only in Supabase secrets, GEMINI_MODEL=gemini-3.5-flash-lite and AI_DEVELOPMENT_AUTHOR_IDS to the explicitly confirmed adult development author UUIDs. The key must never appear in VITE settings, chat or tracked files. An empty allowlist disables all provider use. No billing is configured by this work.
+
+AI starts with at most ten checkpoints, ten explicitly selected source photos, six MB of combined JPEG bytes and 60,000 transmitted text characters. Requests use experience-v1, an 8,000 output-token cap and one bounded provider dispatch. Existing manual limits remain 100 checkpoints and five photos per checkpoint.
+
+The public VITE_ENABLE_PHOTO_MATCHING switch defaults false. Both hosted origins must receive compatible readers after the AI migration and before the matching migration/new writes. Enable the same build on both origins only after that sequence. Runtime vendor bytes and license are recorded in public/vendor/opencv/4.13.0/manifest.json. npm dev/build also builds the classic worker; restart development after changing worker code.
+
+Gemini Free is approved only for the user's fictional, non-sensitive development examples. Study provider, storage, retention and access arrangements remain undecided. The RM100 evaluation budget does not authorize enabling paid services.

@@ -112,3 +112,15 @@ New primary origin https://locreation.pages.dev; production deployment 69be1148-
 Four selected legacy-origin checks also passed: published text-tour reload and published photo/map/attribution/navigation at desktop and 390px. The new homepage was opened in Chrome, its Locreation title/header/tagline inspected, and its screenshot visually checked. Evidence: the chat workspace output/locreation-new-address.jpg. The user selected the Google account; the agent did not choose one or capture authentication credentials.
 
 The first delayed Google completion returned bad_oauth_state with OAuth state has expired at the new Site URL. A fresh login request completed successfully. This check read the dashboard and reloaded the session without changing authored tours. Screenshot: chat workspace output/locreation-sign-in-verified.jpg. No new frontend deployment or configuration change was needed for the retry.
+
+## Combined AI and matching implementation, 20 October 2026
+
+Local fictional-data Chrome flows cover whole-generation review, edited selective Apply, preview state retention, unchanged checkpoints and no publication at 1440px and 390px. Those flows mock the provider and backend. Actual pinned OpenCV/WASM fixture checks separately exercise ORB, Hamming KNN and homography: a projective copy matches; unrelated/plain images do not. This is mechanics evidence, not real-location accuracy.
+
+The matcher uses orb-v1: 1,000 features, ratio0.75, at least12 candidates/10 inliers, inlier fraction0.5, RANSAC3 pixels and10% coverage on both axes in both images. Degenerate/folded/singular geometry is rejected. Lookalikes, repeated patterns, lighting, viewpoint and texture remain limitations. Feedback never confirms location/attendance or gates access.
+
+One combined desktop/mobile screenshot batch and the single UI detector found no flagged defects or horizontal overflow. Browser tests confirm local query handling, no query-photo upload/provider call, real-worker cancellation and unrestricted checkpoint navigation. Phone viewport emulation is not a physical-phone chooser test.
+
+Hosted preflight compared all five original migration effects with the live catalog: four tables,33 columns,25 constraints,nine indexes,three policies and15 functions, including signatures, privileges and empty search paths. All bodies matched after CRLF/LF normalization. Live PostgreSQL17 versus local PGlite18 NOT NULL representation and platform default privileges were explicitly accounted for. Migration history was absent before release. A baseline backup containing13 tours,22 checkpoints,four publications andfive processed JPEGs passed hashes, a second source read and a local exact-value restore; hosted disaster restoration remains untested.
+
+Release deployment IDs, final fresh test counts, live Gemini results, hosted overlapping RPC reports, advisors and remaining limitations must be recorded after the independent review and rollout. No live-AI or new physical-device success is implied by these local results.

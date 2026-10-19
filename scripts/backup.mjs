@@ -9,6 +9,12 @@ import {
 import { resolve, relative, isAbsolute, join } from "node:path";
 import { createHash } from "node:crypto";
 import { cli, query, projectRef } from "./supabase-cli.mjs";
+import {
+  backupSql,
+  backupTables,
+  validateBackupData,
+  privateTableNames,
+} from "./backup-layout.mjs";
 const args = process.argv.slice(2);
 if (args.length !== 2 || args[0] !== "--output")
   throw new Error(
@@ -24,18 +30,26 @@ if (!rel || rel.startsWith("..") || isAbsolute(rel))
 await mkdir(root, { recursive: true });
 await mkdir(destination); // refuses overwrite
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const sql = `select jsonb_build_object('format',1,'projectRef','${projectRef}','exportedAt',now(),
-  'tours',coalesce((select jsonb_agg(to_jsonb(t) order by id) from public.tours t),'[]'::jsonb),
-  'checkpoints',coalesce((select jsonb_agg(to_jsonb(c) order by tour_id,position) from public.checkpoints c),'[]'::jsonb),
-  'publications',coalesce((select jsonb_agg(to_jsonb(p) order by tour_id) from public.publications p),'[]'::jsonb),
-  'media_assets',coalesce((select jsonb_agg(to_jsonb(m) order by id) from public.media_assets m),'[]'::jsonb)) as data;`;
+const discoveryFile = join(destination, "schema-state.sql");
+await writeFile(
+  discoveryFile,
+  "select jsonb_build_object('privateTables',jsonb_build_array(" +
+    privateTableNames
+      .map((name) => "to_regclass('private." + name + "') is not null")
+      .join(",") +
+    "),'migrationHistoryPresent',to_regclass('supabase_migrations.schema_migrations') is not null) as data;",
+);
+const schemaState = await query(discoveryFile);
+const present = schemaState.privateTables.filter(Boolean).length;
+if (present !== 0 && present !== 5)
+  throw new Error("Partial AI schema; backup aborted.");
+const format = present === 5 ? 2 : 1;
+const sql = backupSql(format, projectRef);
 const sqlFile = join(destination, "export.sql");
 await writeFile(sqlFile, sql);
 const data = await query(sqlFile);
-const tables = ["tours", "checkpoints", "publications", "media_assets"];
-for (const name of tables)
-  if (!Array.isArray(data[name]))
-    throw new Error("Invalid application export.");
+validateBackupData(format, data);
+const tables = backupTables(format).map((t) => t.name);
 const ready = new Map(
   data.media_assets.filter((m) => m.status === "ready").map((m) => [m.id, m]),
 );
@@ -126,12 +140,14 @@ if (media.length) {
 const dataBytes = Buffer.from(JSON.stringify(data, null, 2));
 await writeFile(join(destination, "data.json"), dataBytes);
 const manifest = {
-  format: 1,
+  format,
+  schemaState,
+  schemaFilesAreSourceBundle: true,
   complete: true,
   projectRef,
   exportedAt: data.exportedAt,
   scope:
-    "Application tables and processed JPEGs; no auth accounts, credentials or original photos.",
+    "Application tables including private AI records when present, and processed JPEGs; no auth accounts, credentials or original photos. Bundled migrations do not prove applied history.",
   schema,
   counts: Object.fromEntries(tables.map((t) => [t, data[t].length])),
   dataSha256: hash(dataBytes),

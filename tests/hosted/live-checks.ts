@@ -1,3 +1,4 @@
+import { authoringChecks, authoringForeignChecks } from "./authoring-checks";
 import { supabase } from "../../src/lib/supabase";
 import { readConfig } from "../../src/lib/config";
 const output = document.querySelector("pre")!,
@@ -66,7 +67,11 @@ button.addEventListener("click", async () => {
     }
     const mode =
       new URL(location.href).searchParams.get("mode") || "concurrency";
-    if (mode === "foreign") {
+    if (mode === "authoring") {
+      await authoringChecks(call, checks, fixtures, () => maxActive);
+    } else if (mode === "authoring-foreign") {
+      await authoringForeignChecks(call, checks);
+    } else if (mode === "foreign") {
       const owned = await call("get_draft", { p_id: foreignTour });
       assert(
         !owned.ok && owned.data.message === "not_found",
