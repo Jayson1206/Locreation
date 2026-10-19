@@ -1,9 +1,13 @@
 # Locreation: AI assistance and checkpoint image matching research
 
 Research date: 18 October 2026, Asia/Kuala_Lumpur.
-Status: source review and primary-source research, with proposed experiments. No model benchmark, field experiment, account setup, API call carrying user data, live-service inspection or application deployment was performed. This is not an approved implementation specification or a security audit. Providers, study-data storage and retention remain undecided.
+Status: source review and primary-source research, with proposed experiments. No model benchmark, field experiment, account setup, API call carrying user data, live-service inspection or application deployment was performed. This is not an approved implementation specification or a security audit. At the initial research date, providers, study-data storage and retention were undecided; subsequent decisions are recorded below.
 
-## Decision
+## User decisions after the initial research: 19 October 2026
+
+The user now wants AI authoring and optional image matching developed in the same round, with image-matching field testing later when available. AI should develop a whole experience from author-supplied checkpoints, locations, photos and a brief. Preserve checkpoint order/start/finish by default, with separately accepted reorder suggestions. Gemini Free is approved only for the user's non-sensitive development tests; study processing remains undecided. This supersedes the initial matching-first sequence and checkpoint-only generation recommendation below. The combined written design is [AI authoring and photo matching](../superpowers/specs/2026-10-19-ai-authoring-and-photo-matching-design.md), pending review before implementation planning. The remaining 18 October findings are retained as the research record.
+
+## Original research recommendation (18 October)
 
 The current manual prototype is a sufficient foundation. Keep its authoring, private-draft, explicit-publication and unrestricted visitor flows. No rebuild or broad product expansion is indicated by this review. Readiness to develop the features is different from readiness to collect participant research data.
 
