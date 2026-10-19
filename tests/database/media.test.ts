@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { beforeAll, afterAll, it, expect } from "vitest";
 import { fixture } from "../fixtures/tour";
 import type { PhotoRef } from "../../src/domain/tour";
@@ -42,13 +42,9 @@ beforeAll(async () => {
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;
  insert into auth.users values('${owner}'),('${other}');`);
-  for (const f of [
-    "202610060001_core.sql",
-    "202610060002_publication.sql",
-    "202610060003_draft_read_lock.sql",
-    "202610060004_media.sql",
-    "202610070005_logical_conflict_status.sql",
-  ]) {
+  for (const f of readdirSync("supabase/migrations")
+    .filter((name) => name.endsWith(".sql"))
+    .sort()) {
     const path = "supabase/migrations/" + f;
     if (existsSync(path)) await db.exec(readFileSync(path, "utf8"));
   }
