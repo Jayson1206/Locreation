@@ -47,16 +47,16 @@ Export SuggestionTarget as a discriminated union: {checkpointId:null; field:'tit
 
 Produce parseAuthoringContext(value:unknown):AuthoringContext, validateProposal(value:unknown, bundle:AuthoringBundle, scope:AiScope):AiProposal, and applyProposalSelection(content:TourContent, proposal:AiProposal, selection:AiSelection):TourContent. Accepted targets must occur once in the original proposal; edited values retain the same target and existing field-length constraints. Validate selected media membership separately against the saved bundle and ready assets. Add a Deno import-map entry for the currently installed Zod version so the same .ts contract can be imported by the Edge Function; use explicit .ts imports where shared.
 
-- [ ] Write tests for complete whole scope and exact field scope, duplicates/missing/foreign checkpoint labels, overlong values, private-key exclusion and preservation of non-text data. Key assertions:
+- [x] Write tests for complete whole scope and exact field scope, duplicates/missing/foreign checkpoint labels, overlong values, private-key exclusion and preservation of non-text data. Key assertions:
   ```ts
   expect(result.checkpoints.map(c => c.id)).toEqual(original.checkpoints.map(c => c.id));
   expect(result.checkpoints.map(c => [c.coordinates, c.photos])).toEqual(original.checkpoints.map(c => [c.coordinates, c.photos]));
   expect(() => applyProposalSelection(original, proposal, movedEndpointSelection)).toThrow();
   ```
-- [ ] Run npm.cmd test -- tests/unit/authoring.test.ts; expect failure for missing contracts before implementation.
-- [ ] Implement the schemas and pure patch/label mapping. Whole scope covers title/introduction plus all four text fields of every existing checkpoint; scoped output covers exactly requested targets. Reorder is an exact permutation with original endpoints, selected independently and committed with the same Apply.
-- [ ] Re-run the targeted test and npm.cmd run typecheck; expect both pass. Add tests that original author notes/photo text cannot override system/output rules and that no model-returned coordinates or media fields are accepted.
-- [ ] Commit only contracts and their fixtures/tests: feat: define reviewed AI authoring contracts.
+- [x] Run npm.cmd test -- tests/unit/authoring.test.ts; expect failure for missing contracts before implementation.
+- [x] Implement the schemas and pure patch/label mapping. Whole scope covers title/introduction plus all four text fields of every existing checkpoint; scoped output covers exactly requested targets. Reorder is an exact permutation with original endpoints, selected independently and committed with the same Apply.
+- [x] Re-run the targeted test and npm.cmd run typecheck; expect both pass. Add tests that original author notes/photo text cannot override system/output rules and that no model-returned coordinates or media fields are accepted.
+- [x] Commit only contracts and their fixtures/tests: feat: define reviewed AI authoring contracts.
 
 ### Task 2: Atomic private source, request and Apply persistence
 

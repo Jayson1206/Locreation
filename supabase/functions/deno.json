@@ -1,5 +1,12 @@
 {
   "nodeModulesDir": "auto",
-  "compilerOptions": { "lib": ["deno.ns", "dom", "esnext"] },
-  "tasks": { "test": "deno test --allow-read --allow-env tests" }
+  "compilerOptions": {
+    "lib": ["deno.ns", "dom", "esnext"]
+  },
+  "tasks": {
+    "test": "deno test --allow-read --allow-env tests"
+  },
+  "imports": {
+    "zod": "npm:zod@4.6.5"
+  }
 }
