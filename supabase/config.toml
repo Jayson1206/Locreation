@@ -4,3 +4,7 @@ project_id = "FYP"
 verify_jwt = false
 [functions.sign-photos]
 verify_jwt = false
+
+[functions.generate-experience]
+verify_jwt = false
+import_map = './functions/deno.json'

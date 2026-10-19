@@ -370,6 +370,20 @@ begin
  update private.tour_ai_requests set status='dismissed' where id=proposal.request_id;
  delete from private.tour_ai_proposals where tour_id=p_id;
 end $$;
+-- Exact preparation replay is checked before reading a possibly newer source bundle.
+create function public._find_ai_preparation(p_owner_id uuid,p_tour_id uuid,p_expected_revision bigint,p_expected_context_revision bigint,p_expected_proposal_id uuid,p_expected_proposal_version bigint,p_scope jsonb,p_preparation_id uuid)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare r private.tour_ai_requests;
+begin
+ select * into r from private.tour_ai_requests where owner_id=p_owner_id and preparation_id=p_preparation_id;
+ if not found then return null; end if;
+ if r.tour_id<>p_tour_id or r.draft_revision is distinct from p_expected_revision or r.context_revision is distinct from p_expected_context_revision or r.expected_proposal_id is distinct from p_expected_proposal_id or r.expected_proposal_version is distinct from p_expected_proposal_version or r.scope is distinct from p_scope then raise exception 'request_input_changed' using errcode='PT409'; end if;
+ if r.expires_at<=clock_timestamp() then raise exception 'request_expired' using errcode='PT409'; end if;
+ if not exists(select 1 from public.tours where id=r.tour_id and owner_id=p_owner_id) then return null; end if;
+ return jsonb_build_object('requestId',r.id,'expiresAt',r.expires_at);
+end $$;
+revoke all on function public._find_ai_preparation(uuid,uuid,bigint,bigint,uuid,bigint,jsonb,uuid) from public,anon,authenticated;
+grant execute on function public._find_ai_preparation(uuid,uuid,bigint,bigint,uuid,bigint,jsonb,uuid) to service_role;
 revoke all on all functions in schema private from public,anon,authenticated,service_role;
 revoke all on function public._prepare_ai_request(uuid,uuid,bigint,bigint,uuid,bigint,jsonb,text,uuid,jsonb),public._claim_ai_request(uuid,uuid),public._fail_ai_request(uuid,uuid,text),public._finish_ai_request(uuid,uuid,jsonb,jsonb) from public,anon,authenticated;
 grant execute on function public._prepare_ai_request(uuid,uuid,bigint,bigint,uuid,bigint,jsonb,text,uuid,jsonb),public._claim_ai_request(uuid,uuid),public._fail_ai_request(uuid,uuid,text),public._finish_ai_request(uuid,uuid,jsonb,jsonb) to service_role;

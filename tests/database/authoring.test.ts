@@ -684,3 +684,36 @@ describe("private source and AI proposal transactions", () => {
     ).toBe("claimed");
   });
 });
+it("service preparation lookup recovers exact controls after a source edit without exposing source", async () => {
+  const bundle = await setupTour(),
+    preparation = crypto.randomUUID();
+  const prepared = await prepare(bundle, null, preparation);
+  const args = [
+    owner,
+    bundle.draft.id,
+    bundle.draft.revision,
+    bundle.contextRevision,
+    null,
+    null,
+    JSON.stringify({ kind: "whole" }),
+    preparation,
+  ];
+  await user();
+  await expect(rpc("_find_ai_preparation", args)).rejects.toThrow(
+    "permission denied",
+  );
+  await save(bundle, { brief: "Changed later" });
+  await service();
+  expect(await rpc("_find_ai_preparation", args)).toEqual(prepared);
+  expect(await rpc("_find_ai_preparation", [other, ...args.slice(1)])).toBe(
+    null,
+  );
+  await expect(
+    rpc("_find_ai_preparation", [
+      owner,
+      bundle.draft.id,
+      999,
+      ...args.slice(3),
+    ]),
+  ).rejects.toThrow("request_input_changed");
+});

@@ -7,7 +7,7 @@ export class ApiError extends Error {
   }
 }
 export async function readBounded(
-  request: Request,
+  request: Pick<Request, "headers" | "body">,
   limit: number,
 ): Promise<Uint8Array> {
   const declared = Number(request.headers.get("content-length"));
