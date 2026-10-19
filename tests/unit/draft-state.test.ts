@@ -199,3 +199,163 @@ it("an Apply receipt returning a newer current bundle safely includes later serv
   expect(state.content).toEqual(later);
   expect(state.dirty).toBe(false);
 });
+
+it("Apply receipt preserves newer text in a checkpoint deleted by another tab as a conflict", () => {
+  const before = fixture(),
+    local = structuredClone(before);
+  local.checkpoints[0].explanation =
+    "Typing while Apply receipt retry is in flight";
+  let state = draftReducer(initialDraftState, {
+    type: "loaded",
+    draft: { ...draft, content: before },
+  });
+  state = draftReducer(state, { type: "edit", content: local });
+  state = draftReducer(state, {
+    type: "applied",
+    submitted: before,
+    draft: {
+      ...draft,
+      revision: 3,
+      content: { ...before, checkpoints: before.checkpoints.slice(1) },
+    },
+  });
+  expect(state.content?.checkpoints[0].explanation).toBe(
+    local.checkpoints[0].explanation,
+  );
+  expect(state.dirty).toBe(true);
+  expect(state.status).toBe("conflict");
+  expect(state.baseRevision).toBe(1);
+});
+it("Apply receipt preserves private source typing for a checkpoint deleted remotely", () => {
+  const before = fixture(),
+    id = before.checkpoints[0].id;
+  const context = {
+    brief: "Original",
+    audience: "",
+    learningGoal: "",
+    durationMinutes: null,
+    tone: "",
+    checkpoints: {
+      [id]: { placeLabel: "Sign", notes: "Original notes", aiPhotoIds: [] },
+    },
+  };
+  let state = draftReducer(initialDraftState, {
+    type: "loaded",
+    draft: { ...draft, content: before },
+    context,
+    contextRevision: 1,
+  });
+  state = draftReducer(state, {
+    type: "context",
+    context: {
+      ...context,
+      checkpoints: {
+        [id]: { ...context.checkpoints[id], notes: "Keep this newer source" },
+      },
+    },
+  });
+  state = draftReducer(state, {
+    type: "applied",
+    submitted: before,
+    submittedContext: context,
+    draft: {
+      ...draft,
+      revision: 3,
+      content: { ...before, checkpoints: before.checkpoints.slice(1) },
+    },
+    context: { ...context, checkpoints: {} },
+    contextRevision: 2,
+  });
+  expect(state.context.checkpoints[id].notes).toBe("Keep this newer source");
+  expect(state.contextDirty).toBe(true);
+  expect(state.status).toBe("conflict");
+  expect(state.baseContextRevision).toBe(1);
+});
+it("Apply receipt merges independent private source fields without overwriting newer server notes", () => {
+  const before = fixture(),
+    id = before.checkpoints[0].id;
+  const context = {
+    brief: "Original brief",
+    audience: "Original audience",
+    learningGoal: "",
+    durationMinutes: null,
+    tone: "",
+    checkpoints: {
+      [id]: {
+        placeLabel: "Original label",
+        notes: "Original notes",
+        aiPhotoIds: [],
+      },
+    },
+  };
+  let state = draftReducer(initialDraftState, {
+    type: "loaded",
+    draft: { ...draft, content: before },
+    context,
+    contextRevision: 1,
+  });
+  state = draftReducer(state, {
+    type: "context",
+    context: {
+      ...context,
+      brief: "New local brief",
+      checkpoints: {
+        [id]: { ...context.checkpoints[id], placeLabel: "New local label" },
+      },
+    },
+  });
+  const server = {
+    ...context,
+    audience: "New server audience",
+    checkpoints: {
+      [id]: { ...context.checkpoints[id], notes: "New server notes" },
+    },
+  };
+  state = draftReducer(state, {
+    type: "applied",
+    submitted: before,
+    submittedContext: context,
+    draft: { ...draft, revision: 3, content: before },
+    context: server,
+    contextRevision: 2,
+  });
+  expect(state.context.brief).toBe("New local brief");
+  expect(state.context.audience).toBe("New server audience");
+  expect(state.context.checkpoints[id].placeLabel).toBe("New local label");
+  expect(state.context.checkpoints[id].notes).toBe("New server notes");
+  expect(state.baseContextRevision).toBe(2);
+  expect(state.status).toBe("ready");
+  expect(state.contextDirty).toBe(true);
+});
+it("overlapping edits to the same private source field remain an explicit recoverable conflict", () => {
+  const before = fixture(),
+    context = {
+      brief: "Original",
+      audience: "",
+      learningGoal: "",
+      durationMinutes: null,
+      tone: "",
+      checkpoints: {},
+    };
+  let state = draftReducer(initialDraftState, {
+    type: "loaded",
+    draft: { ...draft, content: before },
+    context,
+    contextRevision: 1,
+  });
+  state = draftReducer(state, {
+    type: "context",
+    context: { ...context, brief: "New local brief" },
+  });
+  state = draftReducer(state, {
+    type: "applied",
+    submitted: before,
+    submittedContext: context,
+    draft: { ...draft, revision: 3, content: before },
+    context: { ...context, brief: "New server brief" },
+    contextRevision: 2,
+  });
+  expect(state.context.brief).toBe("New local brief");
+  expect(state.status).toBe("conflict");
+  expect(state.baseContextRevision).toBe(1);
+});

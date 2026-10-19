@@ -85,6 +85,68 @@ function dirty(
     !same(inputs, draft ? coordinateInputs(draft.content) : {})
   );
 }
+
+function mergeContext(
+  base: AuthoringContext,
+  local: AuthoringContext,
+  server: AuthoringContext,
+): { context: AuthoringContext; conflict: boolean } {
+  let conflict = false;
+  const record = (value: unknown): value is Record<string, unknown> =>
+    value !== null && typeof value === "object" && !Array.isArray(value);
+  function merge(before: unknown, current: unknown, saved: unknown): unknown {
+    if (same(current, before)) return saved;
+    if (same(saved, before) || same(current, saved)) return current;
+    if (
+      record(current) &&
+      record(saved) &&
+      (record(before) || before === undefined)
+    ) {
+      const keys = new Set([
+        ...Object.keys(record(before) ? before : {}),
+        ...Object.keys(current),
+        ...Object.keys(saved),
+      ]);
+      return Object.fromEntries(
+        [...keys]
+          .map((key) => [
+            key,
+            merge(
+              record(before) ? before[key] : undefined,
+              current[key],
+              saved[key],
+            ),
+          ])
+          .filter(([, value]) => value !== undefined),
+      );
+    }
+    conflict = true;
+    return current;
+  }
+  return { context: merge(base, local, server) as AuthoringContext, conflict };
+}
+function keepConflict(
+  state: DraftState,
+  action: {
+    draft: TourDraft;
+    context?: AuthoringContext;
+    contextRevision?: number;
+  },
+): DraftState {
+  const savedContext = action.context ?? state.savedContext;
+  return {
+    ...state,
+    draft: action.draft,
+    savedContext,
+    contextRevision: action.contextRevision ?? state.contextRevision,
+    dirty: dirty(state.content, state.inputs, action.draft),
+    contextDirty: !same(state.context, savedContext),
+    status: "conflict",
+    message:
+      "Another tab changed content that overlaps your newer edits. Your edits are kept here. Copy them before reloading the latest saved version.",
+  };
+}
+
 export function draftReducer(
   state: DraftState,
   action: DraftAction,
@@ -228,6 +290,34 @@ export function draftReducer(
       const before = action.submitted,
         applied = action.draft.content;
       const current = state.content;
+      const baseIds = before.checkpoints.map((item) => item.id),
+        localIds = current.checkpoints.map((item) => item.id),
+        serverIds = applied.checkpoints.map((item) => item.id),
+        baseInputs = coordinateInputs(before);
+      const removedEdited = current.checkpoints.some((checkpoint) => {
+        const base = before.checkpoints.find(
+          (item) => item.id === checkpoint.id,
+        );
+        if (!base || serverIds.includes(checkpoint.id)) return false;
+        return (
+          !same(checkpoint, base) ||
+          !same(state.inputs[checkpoint.id], baseInputs[checkpoint.id]) ||
+          !same(
+            state.context.checkpoints[checkpoint.id],
+            (action.submittedContext ?? state.savedContext).checkpoints[
+              checkpoint.id
+            ],
+          )
+        );
+      });
+      if (
+        removedEdited ||
+        (!same(localIds, baseIds) &&
+          !same(serverIds, baseIds) &&
+          !same(localIds, serverIds))
+      )
+        return keepConflict(state, action);
+
       const fields = [
         "title",
         "locationDescription",
@@ -299,11 +389,13 @@ export function draftReducer(
         ? coordinateInputs(action.draft.content)
         : state.inputs;
       const savedContext = action.context ?? state.savedContext;
-      const sourceUnchanged = same(
-        state.context,
+      const mergedContext = mergeContext(
         action.submittedContext ?? state.context,
+        state.context,
+        savedContext,
       );
-      const currentContext = sourceUnchanged ? savedContext : state.context;
+      if (mergedContext.conflict) return keepConflict(state, action);
+      const currentContext = mergedContext.context;
       const context = content
         ? pruneAuthoringContext(currentContext, content)
         : currentContext;
