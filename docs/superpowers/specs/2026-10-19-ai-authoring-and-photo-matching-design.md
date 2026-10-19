@@ -1,6 +1,6 @@
 # Whole-experience AI authoring and optional photo matching
 
-Date: 19 October 2026. Status: written design for user review, not implemented.
+Date: 19 October 2026. Status: design approved by the user on 19 October; implementation plans pending review. Not implemented.
 
 ## Agreed direction
 
@@ -116,7 +116,7 @@ Existing saved tours/publications missing useForMatching load with matching off.
 
 Roll out compatible photo readers to both active Pages addresses before enabling writes/publication of the new flag. The legacy frontend currently uses strict three-field photo parsing, so defaulting missing data in the new frontend alone does not preserve old shared links. Verify the same published paths at locreation.pages.dev and fyp-educational-tours.pages.dev. Keep the legacy address online; no redirect or project deletion is implied.
 
-Already-open older clients require refresh for new-format content. For older save payloads, detect omitted flags before defaulting: preserve the current flag for the same existing location-photo asset, while a new photo defaults false and explicit false clears it. Changing a photo to illustration clears matching selection by rule. Do not let an old payload silently erase reference choices or private source context. Test this compatibility path as well as normal new-client saves; do not claim full support for cached older frontends.
+Already-open older clients require refresh for new-format content. For older save payloads, detect omitted flags before defaulting: preserve the current flag for the same (checkpoint UUID, assetId) location-photo reference, while a new photo defaults false and explicit false clears it. Changing a photo to illustration clears matching selection by rule. Do not let an old payload silently erase reference choices or private source context. Test this compatibility path as well as normal new-client saves; do not claim full support for cached older frontends.
 
 Verify and repair the documented migration-history discrepancy before applying a forward schema migration. Preserve all current authored tours/photos and the manual baseline; no reset, broad cleanup or automatic original-photo retention is part of the work.
 
