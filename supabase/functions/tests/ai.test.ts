@@ -459,3 +459,41 @@ Deno.test(
     assert.equal(body.includes("fictional-key"), false);
   },
 );
+
+Deno.test(
+  "scoped provider schema permits only the requested field, label and no reorder",
+  async () => {
+    const f = await fakePort();
+    const input = buildAiInput(f.source, {
+      kind: "fields",
+      targets: [{ checkpointId: null, field: "introduction" }],
+    });
+    const schema = input.responseSchema as {
+      properties: {
+        suggestions: {
+          items: {
+            properties: {
+              field: { enum: string[] };
+              checkpointLabel: unknown;
+              value: { maxLength: number };
+            };
+          };
+        };
+        suggestedOrder: unknown;
+      };
+    };
+    assert.deepEqual(
+      schema.properties.suggestions.items.properties.field.enum,
+      ["introduction"],
+    );
+    assert.deepEqual(
+      schema.properties.suggestions.items.properties.checkpointLabel,
+      { type: "null" },
+    );
+    assert.equal(
+      schema.properties.suggestions.items.properties.value.maxLength,
+      2000,
+    );
+    assert.deepEqual(schema.properties.suggestedOrder, { type: "null" });
+  },
+);

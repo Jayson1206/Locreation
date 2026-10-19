@@ -182,6 +182,21 @@ export function buildAiInput(raw: AuthoringBundle, scope: AiScope) {
   });
   if (photos.length > 10) throw new ApiError("ai_photo_limit");
   if (SYSTEM.length + text.length > 60000) throw new ApiError("ai_text_limit");
+  const requestedLabels = [
+    ...new Set(
+      targets.flatMap((target) =>
+        target.checkpointId === null ? [] : [idToLabel[target.checkpointId]],
+      ),
+    ),
+  ];
+  const allowsTour = targets.some((target) => target.checkpointId === null);
+  const lengths = {
+    title: 160,
+    introduction: 2000,
+    locationDescription: 2000,
+    explanation: 6000,
+    activityPrompt: 2000,
+  };
   const responseSchema = {
     type: "object",
     additionalProperties: false,
@@ -196,34 +211,43 @@ export function buildAiInput(raw: AuthoringBundle, scope: AiScope) {
           additionalProperties: false,
           required: ["checkpointLabel", "field", "value"],
           properties: {
-            checkpointLabel: {
-              anyOf: [{ type: "null" }, { type: "string", enum: labels }],
-            },
+            checkpointLabel: allowsTour
+              ? requestedLabels.length
+                ? {
+                    anyOf: [
+                      { type: "null" },
+                      { type: "string", enum: requestedLabels },
+                    ],
+                  }
+                : { type: "null" }
+              : { type: "string", enum: requestedLabels },
             field: {
               type: "string",
-              enum: [
-                "title",
-                "introduction",
-                "locationDescription",
-                "explanation",
-                "activityPrompt",
-              ],
+              enum: [...new Set(targets.map((target) => target.field))],
             },
-            value: { type: "string", maxLength: 6000 },
+            value: {
+              type: "string",
+              maxLength: Math.max(
+                ...targets.map((target) => lengths[target.field]),
+              ),
+            },
           },
         },
       },
-      suggestedOrder: {
-        anyOf: [
-          { type: "null" },
-          {
-            type: "array",
-            minItems: labels.length,
-            maxItems: labels.length,
-            items: { type: "string", enum: labels },
-          },
-        ],
-      },
+      suggestedOrder:
+        scope.kind === "fields"
+          ? { type: "null" }
+          : {
+              anyOf: [
+                { type: "null" },
+                {
+                  type: "array",
+                  minItems: labels.length,
+                  maxItems: labels.length,
+                  items: { type: "string", enum: labels },
+                },
+              ],
+            },
       questions: {
         type: "array",
         maxItems: 20,
@@ -248,6 +272,7 @@ export async function aiInputFingerprint(
   const bytes = new TextEncoder().encode(
     JSON.stringify({
       text: input.text,
+      responseSchema: input.responseSchema,
       photos: input.photos,
       draftRevision: bundle.draft.revision,
       contextRevision: bundle.contextRevision,
