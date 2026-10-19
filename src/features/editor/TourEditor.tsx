@@ -1,3 +1,4 @@
+import { AuthoringBrief } from "../ai/AuthoringBrief";
 import { useEffect, useState } from "react";
 import { Link, useBlocker, useParams } from "react-router-dom";
 import { newCheckpoint, type TourSummary } from "../../domain/tour";
@@ -25,7 +26,8 @@ function Editor({ tourId }: { tourId: string }) {
     [discard, setDiscard] = useState(false),
     [withdraw, setWithdraw] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const blocker = useBlocker(draft.dirty || uploading);
+  const hasUnsavedChanges = draft.dirty || draft.contextDirty;
+  const blocker = useBlocker(hasUnsavedChanges || uploading);
   useEffect(() => {
     if (!uploading) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -99,7 +101,7 @@ function Editor({ tourId }: { tourId: string }) {
     if (
       !draft.content ||
       !draft.draft ||
-      draft.dirty ||
+      hasUnsavedChanges ||
       busy ||
       uploading ||
       draft.status === "saving"
@@ -183,15 +185,17 @@ function Editor({ tourId }: { tourId: string }) {
           data-state={
             draft.status === "error" || draft.status === "conflict"
               ? "error"
-              : draft.dirty
+              : hasUnsavedChanges
                 ? "dirty"
                 : "saved"
           }
         >
           {draft.status === "saving"
             ? "Saving the submitted changes…"
-            : draft.dirty
-              ? "Unsaved changes"
+            : hasUnsavedChanges
+              ? draft.dirty
+                ? "Unsaved changes"
+                : "Unsaved source notes"
               : draft.message || "All changes saved."}
         </p>
         <div className="actions">
@@ -205,7 +209,7 @@ function Editor({ tourId }: { tourId: string }) {
           <button
             className="save-button"
             disabled={
-              !draft.dirty ||
+              !hasUnsavedChanges ||
               busy ||
               uploading ||
               draft.status === "saving" ||
@@ -221,7 +225,7 @@ function Editor({ tourId }: { tourId: string }) {
           <button
             className="primary"
             disabled={
-              draft.dirty ||
+              hasUnsavedChanges ||
               busy ||
               uploading ||
               draft.status === "saving" ||
@@ -469,6 +473,12 @@ function Editor({ tourId }: { tourId: string }) {
                 Select or add a checkpoint to edit its details.
               </p>
             )}
+            <AuthoringBrief
+              content={content}
+              context={draft.context}
+              selectedCheckpointId={checkpoint?.id ?? null}
+              onChange={draft.updateContext}
+            />
           </div>
         </div>
       )}

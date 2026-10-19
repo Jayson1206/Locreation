@@ -215,3 +215,42 @@ export function applyProposalSelection(
   }
   return result;
 }
+
+export const authoringBundleSchema = z
+  .object({
+    draft: z
+      .object({
+        id: z.string(),
+        revision: z.number().int().positive(),
+        content: contentSchema,
+        updatedAt: z.string(),
+      })
+      .strict(),
+    context: authoringContextSchema,
+    contextRevision: z.number().int().nonnegative(),
+  })
+  .strict();
+export function pruneAuthoringContext(
+  context: AuthoringContext,
+  content: TourContent,
+): AuthoringContext {
+  return {
+    ...context,
+    checkpoints: Object.fromEntries(
+      content.checkpoints.flatMap((checkpoint) => {
+        const source = context.checkpoints[checkpoint.id];
+        if (!source) return [];
+        const photos = new Set(checkpoint.photos.map((photo) => photo.assetId));
+        return [
+          [
+            checkpoint.id,
+            {
+              ...source,
+              aiPhotoIds: source.aiPhotoIds.filter((id) => photos.has(id)),
+            },
+          ],
+        ];
+      }),
+    ),
+  };
+}

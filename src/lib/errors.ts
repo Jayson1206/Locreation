@@ -11,6 +11,11 @@ export function tourError(error: unknown): TourError {
     error && typeof error === "object" && "message" in error
       ? String(error.message)
       : "";
+  if (raw.includes("context_conflict"))
+    return new TourError(
+      "conflict",
+      "These private source notes changed in another tab. Your edits are still here. Copy them before reloading.",
+    );
   if (raw.includes("revision_conflict"))
     return new TourError(
       "conflict",

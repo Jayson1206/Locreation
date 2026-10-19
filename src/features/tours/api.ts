@@ -1,3 +1,9 @@
+import {
+  authoringBundleSchema,
+  parseAuthoringContext,
+  type AuthoringBundle,
+  type AuthoringContext,
+} from "../../domain/authoring";
 import { z } from "zod";
 import { supabase } from "../../lib/supabase";
 import { tourError } from "../../lib/errors";
@@ -125,4 +131,31 @@ export async function getPublicTour(
     );
   const data = await response.json();
   return data === null ? null : publication(data);
+}
+
+export async function getAuthoringBundle(
+  tourId: string,
+): Promise<AuthoringBundle> {
+  return authoringBundleSchema.parse(
+    await rpc("get_authoring_bundle", { p_id: tourId }),
+  );
+}
+export async function saveAuthoringBundle(
+  tourId: string,
+  expectedDraftRevision: number,
+  expectedContextRevision: number,
+  content: TourContent,
+  context: AuthoringContext,
+): Promise<AuthoringBundle> {
+  if (validateContent(content, "draft").length)
+    throw Error("Check the fields before saving.");
+  return authoringBundleSchema.parse(
+    await rpc("save_authoring_bundle", {
+      p_id: tourId,
+      p_expected_revision: expectedDraftRevision,
+      p_expected_context_revision: expectedContextRevision,
+      p_content: content,
+      p_context: parseAuthoringContext(context),
+    }),
+  );
 }

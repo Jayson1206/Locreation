@@ -1,3 +1,7 @@
+import {
+  parseAuthoringContext,
+  type AuthoringContext,
+} from "../../src/domain/authoring";
 import { beforeEach, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -15,6 +19,22 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("../../src/features/tours/api", () => ({
   ...mocks,
+  getAuthoringBundle: async (id: string) => ({
+    draft: await mocks.getDraft(id),
+    context: parseAuthoringContext({}),
+    contextRevision: 0,
+  }),
+  saveAuthoringBundle: async (
+    id: string,
+    revision: number,
+    contextRevision: number,
+    content: unknown,
+    context: AuthoringContext,
+  ) => ({
+    draft: await mocks.saveDraft(id, revision, content),
+    context,
+    contextRevision,
+  }),
   unpublishTour: vi.fn(),
 }));
 vi.mock("../../src/features/auth/auth-context", () => ({
