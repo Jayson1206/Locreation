@@ -3,6 +3,7 @@ export type PhotoRef = {
   assetId: string;
   role: "location" | "illustration";
   description: string;
+  useForMatching?: boolean;
 };
 export type Checkpoint = {
   id: string;

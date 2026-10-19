@@ -26,3 +26,10 @@ if (
 console.log(
   "Public configuration is present. This does not verify provider connectivity.",
 );
+if (
+  env.VITE_ENABLE_PHOTO_MATCHING !== undefined &&
+  !["true", "false"].includes(env.VITE_ENABLE_PHOTO_MATCHING)
+) {
+  console.error("VITE_ENABLE_PHOTO_MATCHING must be true or false.");
+  process.exit(1);
+}

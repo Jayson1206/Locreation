@@ -51,3 +51,26 @@ describe("tour validation", () => {
     expect(validateContent(c, "publish").length).toBeGreaterThan(0);
   });
 });
+it("compatible photo readers preserve omitted flags and restrict matching to real opted-in photos", async () => {
+  const { contentSchema } = await import("../../src/domain/validation");
+  const { eligibleMatchingPhotos } =
+    await import("../../src/features/matching/types");
+  const content: import("../../src/domain/tour").TourContent = fixture();
+  const photo = {
+    assetId: "40000000-0000-4000-8000-000000000001",
+    role: "location" as const,
+    description: "",
+  };
+  content.checkpoints[0].photos = [photo];
+  expect(
+    contentSchema.parse(content).checkpoints[0].photos[0],
+  ).not.toHaveProperty("useForMatching");
+  expect(eligibleMatchingPhotos(content.checkpoints[0])).toEqual([]);
+  const opted = { ...photo, useForMatching: true };
+  content.checkpoints[0].photos = [opted];
+  expect(contentSchema.safeParse(content).success).toBe(true);
+  expect(eligibleMatchingPhotos(content.checkpoints[0])).toEqual([opted]);
+  content.checkpoints[0].photos = [{ ...opted, role: "illustration" }];
+  expect(contentSchema.safeParse(content).success).toBe(false);
+  expect(eligibleMatchingPhotos(content.checkpoints[0])).toEqual([]);
+});

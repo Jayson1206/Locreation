@@ -1,3 +1,4 @@
+import { readConfig } from "../../lib/config";
 import { useRef, useState } from "react";
 import type { Checkpoint, PhotoRef } from "../../domain/tour";
 import { prepareImage } from "../media/images";
@@ -23,6 +24,7 @@ export function PhotoPicker({
     [stage, setStage] = useState<string | null>(null),
     [error, setError] = useState<string | null>(null);
   const running = useRef(false);
+  const matchingEnabled = readConfig().enablePhotoMatching;
   async function start(attempt: Attempt) {
     if (running.current) return;
     running.current = true;
@@ -38,6 +40,7 @@ export function PhotoPicker({
         assetId: result.assetId,
         role: "location",
         description: "",
+        ...(matchingEnabled ? { useForMatching: false } : {}),
       });
       setPending(null);
       setStage("Photo uploaded. Save draft to keep it in this checkpoint.");
@@ -74,7 +77,19 @@ export function PhotoPicker({
                   onChange(
                     checkpoint.photos.map((p) =>
                       p.assetId === photo.assetId
-                        ? { ...p, role: e.target.value as PhotoRef["role"] }
+                        ? {
+                            ...p,
+                            role: e.target.value as PhotoRef["role"],
+                            ...(matchingEnabled ||
+                            p.useForMatching !== undefined
+                              ? {
+                                  useForMatching:
+                                    e.target.value === "location"
+                                      ? Boolean(p.useForMatching)
+                                      : false,
+                                }
+                              : {}),
+                          }
                         : p,
                     ),
                   )
@@ -102,6 +117,32 @@ export function PhotoPicker({
                 }
               />
             </label>
+            {matchingEnabled && (
+              <label className="ai-choose">
+                <input
+                  type="checkbox"
+                  checked={photo.useForMatching === true}
+                  disabled={
+                    disabled || running.current || photo.role !== "location"
+                  }
+                  onChange={(event) =>
+                    onChange(
+                      checkpoint.photos.map((item) =>
+                        item.assetId === photo.assetId
+                          ? { ...item, useForMatching: event.target.checked }
+                          : item,
+                      ),
+                    )
+                  }
+                />
+                Use photo {index + 1} as a checkpoint matching reference
+                {photo.role !== "location" && (
+                  <small>
+                    Only real location guidance photos can be references.
+                  </small>
+                )}
+              </label>
+            )}
             <button
               className="danger-button"
               disabled={disabled || running.current}

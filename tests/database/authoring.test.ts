@@ -507,7 +507,7 @@ describe("private source and AI proposal transactions", () => {
       ],
     );
     expect(applied.bundle.draft.content.checkpoints[0].photos).toEqual(
-      checkpoint.photos,
+      checkpoint.photos.map((photo) => ({ ...photo, useForMatching: false })),
     );
     applied.bundle.draft.content.checkpoints[0].photos = [];
     await rpc("save_tour", [

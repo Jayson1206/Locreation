@@ -6,7 +6,7 @@ import {
   parseAuthoringContext,
   type AuthoringContext,
 } from "../../src/domain/authoring";
-import { beforeEach, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -530,4 +530,71 @@ it("a delayed save preserves checkpoint focus and subsequent typing", async () =
   );
   expect(input).toHaveFocus();
   expect(input).toHaveValue(value);
+});
+afterEach(() => vi.unstubAllEnvs());
+it("matching writer choices are explicit and changing to illustration clears reference use", async () => {
+  vi.stubEnv("VITE_ENABLE_PHOTO_MATCHING", "true");
+  const content: import("../../src/domain/tour").TourContent = fixture();
+  content.checkpoints = content.checkpoints.slice(0, 1);
+  content.checkpoints[0].photos = [
+    {
+      assetId: "40000000-0000-4000-8000-000000000001",
+      role: "location",
+      description: "Reference sign",
+    },
+  ];
+  mocks.getDraft.mockResolvedValue({
+    id: "tour",
+    revision: 1,
+    content,
+    updatedAt: "2026-10-06T00:00:00Z",
+  });
+  const user = userEvent.setup();
+  mount();
+  const choice = await screen.findByLabelText(
+    "Use photo 1 as a checkpoint matching reference",
+  );
+  expect(choice).not.toBeChecked();
+  await user.click(choice);
+  await user.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() => expect(mocks.saveDraft).toHaveBeenCalledOnce());
+  expect(
+    mocks.saveDraft.mock.calls[0][2].checkpoints[0].photos[0].useForMatching,
+  ).toBe(true);
+  await user.selectOptions(
+    screen.getByLabelText("Photo 1 purpose"),
+    "illustration",
+  );
+  expect(choice).not.toBeChecked();
+  expect(choice).toBeDisabled();
+});
+it("reader-only mode accepts opted-in data but adds no flag to legacy save payloads", async () => {
+  vi.stubEnv("VITE_ENABLE_PHOTO_MATCHING", "false");
+  const content: import("../../src/domain/tour").TourContent = fixture();
+  content.checkpoints = content.checkpoints.slice(0, 1);
+  content.checkpoints[0].photos = [
+    {
+      assetId: "40000000-0000-4000-8000-000000000001",
+      role: "location",
+      description: "Legacy sign",
+    },
+  ];
+  mocks.getDraft.mockResolvedValue({
+    id: "tour",
+    revision: 1,
+    content,
+    updatedAt: "2026-10-06T00:00:00Z",
+  });
+  const user = userEvent.setup();
+  mount();
+  const description = await screen.findByLabelText("Photo 1 description");
+  expect(
+    screen.queryByLabelText("Use photo 1 as a checkpoint matching reference"),
+  ).not.toBeInTheDocument();
+  await user.type(description, " updated");
+  await user.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() => expect(mocks.saveDraft).toHaveBeenCalledOnce());
+  expect(
+    mocks.saveDraft.mock.calls[0][2].checkpoints[0].photos[0],
+  ).not.toHaveProperty("useForMatching");
 });

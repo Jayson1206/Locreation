@@ -46,17 +46,17 @@ The public build flag VITE_ENABLE_PHOTO_MATCHING defaults false. It controls the
 
 SQL canonicalization accepts three-field old photos or four-field new photos. An omitted flag preserves the current stored flag only for the same (checkpoint UUID,assetId) reference with role=location. A new/moved reference defaults false. An old payload explicitly changing role to illustration normalizes missing flag to false; explicit true+illustration is rejected. Explicit false always clears. Normalize before strict validation/defaulting, preserving existing media ownership and max-five checks. Publishing snapshots the canonical flag and never private source context.
 
-- [ ] Write failing unit/database/UI tests for missing flags, explicit true/false, illustration exclusion, same-asset/different-checkpoint omission, role change by an older client, over-five photos, foreign/not-ready assets, unchanged legacy public content, private draft/public reference isolation, and AI text Apply preserving flags. Key assertions:
+- [x] Write failing unit/database/UI tests for missing flags, explicit true/false, illustration exclusion, same-asset/different-checkpoint omission, role change by an older client, over-five photos, foreign/not-ready assets, unchanged legacy public content, private draft/public reference isolation, and AI text Apply preserving flags. Key assertions:
   ```ts
   expect(eligibleMatchingPhotos(oldCheckpoint)).toEqual([]);
   expect(savedSameReference.useForMatching).toBe(true);
   expect(savedMovedReference.useForMatching).toBe(false);
   expect(savedIllustration.useForMatching).toBe(false);
   ```
-- [ ] Run npm.cmd test -- tests/unit/validation.test.ts tests/ui/editor.test.tsx and npm.cmd run test:database -- tests/database/matching.test.ts; expect new assertions fail before implementation. Discover CLI help and generate the photo_matching file; do not apply it live yet.
-- [ ] Implement optional readers, backend normalization/validation and explicit reference checkbox. Clear the flag in the editor when role changes. Gate all new flag writers behind the release flag, without hiding location guidance or AI context controls. Preserve context pruning/legacy protections from AI Task2 when replacing any shared save function definition.
-- [ ] Re-run targeted tests and typecheck. Add a compatibility test proving reader-only mode can parse flagged data but still saves old unflagged data without inserting unsupported keys. Exercise new-save and legacy-save paths, not just a Zod parse.
-- [ ] Commit: feat: add opt-in checkpoint references with compatible photo readers.
+- [x] Run npm.cmd test -- tests/unit/validation.test.ts tests/ui/editor.test.tsx and npm.cmd run test:database -- tests/database/matching.test.ts; expect new assertions fail before implementation. Discover CLI help and generate the photo_matching file; do not apply it live yet.
+- [x] Implement optional readers, backend normalization/validation and explicit reference checkbox. Clear the flag in the editor when role changes. Gate all new flag writers behind the release flag, without hiding location guidance or AI context controls. Preserve context pruning/legacy protections from AI Task2 when replacing any shared save function definition.
+- [x] Re-run targeted tests and typecheck. Add a compatibility test proving reader-only mode can parse flagged data but still saves old unflagged data without inserting unsupported keys. Exercise new-save and legacy-save paths, not just a Zod parse.
+- [x] Commit: feat: add opt-in checkpoint references with compatible photo readers.
 
 ### Task 2: Pinned runtime, safe input preparation and worker lifecycle
 
