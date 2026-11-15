@@ -98,3 +98,9 @@ Final fresh checks:117 app,33 database,27 server,10 backup/report and13 local Ch
 Final frontend deployments are ea8cd791 on Locreation and80ddf953 on the preserved old address. Generation includes the scoped-schema correction from9de4990. The shared fictional matching demo is https://locreation.pages.dev/t/5539d358-aec5-41a6-b6e4-8b5b8cf39daa.
 
 The release evidence, corrections, advisor interpretation and limits are in combined-release-2026-10-20.md. The guide is trying-ai-and-photo-matching.md and the RM100 comparison is evaluation-ai-budget.md. The source branch remains feat/ai-authoring-photo-matching; no merge or push was performed. No billing is enabled. Physical-phone comparison and field accuracy remain unverified, as do participant-study provider/storage/access/retention arrangements.
+
+## Interview journey release completed,15 November2026
+
+Branch feat/interview-journeys contains the learner introduction, checkpoint content reveals, manual fallback, visit persistence, navigation focus and grouped author/AI review. The live source is5be7faf, deployed as9c248540 at Locreation and12d629df at the retained address. The verified release record is [interview-journeys-release-2026-11-15.md](interview-journeys-release-2026-11-15.md).
+
+The three-stop Nottingham Malaysia campus example is a saved private draft at https://locreation.pages.dev/author/tours/58cb59f5-efcb-4e89-9b62-15452bd8574d. It needs the author's photos, exact pins and Blue/Red entrance confirmation before publication. Photos and points have not been invented. Physical-phone matching and field accuracy remain pending; participant-study data arrangements are unchanged. No new backend/schema/billing configuration was required.

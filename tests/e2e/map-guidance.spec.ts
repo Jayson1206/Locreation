@@ -38,10 +38,15 @@ async function jump(page: Page) {
     .click();
   await expect(page.locator("article h2")).toHaveText("Fictional middle point");
 }
-test("published photos and map load with attribution and unrestricted navigation", async ({
+test("published illustration unlocks with map attribution and unrestricted navigation", async ({
   page,
 }) => {
   await open(page);
+  // The published portrait fixture is a learning illustration.
+  await expect(page.locator("article img")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Unlock anyway", exact: true })
+    .click();
   const photo = page.locator("article img");
   await expect(photo).toHaveCount(1);
   await expect(photo).toHaveAttribute("alt", /Hosted photo check/);
@@ -119,6 +124,11 @@ test("blocked map requests leave photos and checkpoint text usable", async ({
 }) => {
   await page.route("https://api.maptiler.com/**", (route) => route.abort());
   await open(page);
+  // The published portrait fixture is a learning illustration.
+  await expect(page.locator("article img")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Unlock anyway", exact: true })
+    .click();
   await expect(
     page.getByRole("button", { name: "Retry map", exact: true }),
   ).toBeVisible({ timeout: 25_000 });
@@ -136,6 +146,11 @@ test("photo-service failure leaves descriptions and direct checkpoint access usa
     }),
   );
   await open(page);
+  // The published portrait fixture is a learning illustration.
+  await expect(page.locator("article img")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Unlock anyway", exact: true })
+    .click();
   await expect(
     page.getByRole("button", { name: "Reload photos", exact: true }),
   ).toBeVisible();

@@ -2,6 +2,8 @@
 
 Prepared 15 November 2026 for the Locreation interview prototype. The author chose Trent Building, Blue Building and Red Building. Photos will be supplied by the author.
 
+A [private draft is saved in Locreation](https://locreation.pages.dev/author/tours/58cb59f5-efcb-4e89-9b62-15452bd8574d). Its text and source notes were checked after save and reload. It has not been published.
+
 The accompanying JSON contains public content and separate private authoring notes. It is source material for one draft, not a new import feature. Do not overwrite existing tours.
 
 ## Content and evidence
