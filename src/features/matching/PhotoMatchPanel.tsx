@@ -55,6 +55,7 @@ function PhotoMatchWorkspace({
     [open, setOpen] = useState(false),
     id = useId(),
     trigger = useRef<HTMLButtonElement>(null),
+    chooser = useRef<HTMLInputElement>(null),
     notified = useRef<string | null>(null);
   useEffect(() => {
     const result = match.result;
@@ -69,6 +70,9 @@ function PhotoMatchWorkspace({
       onMatched();
     }
   }, [match.result, match.state.phase, identity, onMatched]);
+  useEffect(() => {
+    if (open) chooser.current?.focus();
+  }, [open]);
   const busy =
     match.state.phase === "preparing" || match.state.phase === "comparing";
   function close() {
@@ -88,6 +92,7 @@ function PhotoMatchWorkspace({
           <label className="upload-label">
             Choose or take a checkpoint photo
             <input
+              ref={chooser}
               type="file"
               accept="image/jpeg,image/png,image/webp"
               capture="environment"

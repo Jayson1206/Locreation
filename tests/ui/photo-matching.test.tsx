@@ -98,6 +98,7 @@ it("choosing a still photo prepares a preview and Compare is a separate action",
     screen.getByRole("button", { name: "Try photo comparison" }),
   );
   const input = screen.getByLabelText("Choose or take a checkpoint photo");
+  expect(input).toHaveFocus();
   expect(input).toHaveAttribute("capture", "environment");
   expect(input).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
   const file = new File(["fictional"], "query.jpg", { type: "image/jpeg" });

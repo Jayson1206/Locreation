@@ -359,3 +359,59 @@ it("overlapping edits to the same private source field remain an explicit recove
   expect(state.status).toBe("conflict");
   expect(state.baseContextRevision).toBe(1);
 });
+
+for (const actionType of ["saved", "applied"] as const) {
+  it(
+    actionType +
+      " clears the save status when the server only reorders source object keys",
+    () => {
+      const context = {
+        brief: "Campus walk",
+        audience: "",
+        learningGoal: "",
+        durationMinutes: null,
+        tone: "",
+        checkpoints: Object.fromEntries(
+          draft.content.checkpoints.map((checkpoint, index) => [
+            checkpoint.id,
+            {
+              placeLabel: checkpoint.title,
+              notes: "Source " + index,
+              aiPhotoIds: [],
+            },
+          ]),
+        ),
+      };
+      let state = draftReducer(initialDraftState, {
+        type: "loaded",
+        draft,
+        context,
+        contextRevision: 1,
+      });
+      const returned = {
+        ...context,
+        checkpoints: Object.fromEntries(
+          Object.entries(context.checkpoints).reverse(),
+        ),
+      };
+      state = draftReducer(state, {
+        type: actionType,
+        submitted: draft.content,
+        submittedContext: context,
+        draft: { ...draft, revision: 2 },
+        context: returned,
+        contextRevision: 2,
+      });
+      expect(state.context).toEqual(context);
+      expect(state.contextDirty).toBe(false);
+      expect(state.dirty).toBe(false);
+      expect(state.status).toBe("ready");
+      const reordered = {
+        ...draft.content,
+        checkpoints: [...draft.content.checkpoints].reverse(),
+      };
+      state = draftReducer(state, { type: "edit", content: reordered });
+      expect(state.dirty).toBe(true);
+    },
+  );
+}

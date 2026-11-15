@@ -52,6 +52,7 @@ vi.mock("../../src/features/media/images", () => ({
   prepareImage: mocks.prepareImage,
 }));
 beforeEach(() => {
+  vi.stubEnv("VITE_ENABLE_PHOTO_MATCHING", "false");
   mocks.prepareImage.mockResolvedValue(
     new Blob(["processed"], { type: "image/jpeg" }),
   );
