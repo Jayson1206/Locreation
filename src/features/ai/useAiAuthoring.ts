@@ -267,7 +267,7 @@ export function useAiAuthoring(
       setProposal(null);
       applyAttempt.current = null;
       setMessage(
-        "Selected changes were applied to your private draft. Publish separately when ready.",
+        "Selected changes are saved to your private draft. Publish separately when ready.",
       );
     } catch (error) {
       if (token === generation.current)

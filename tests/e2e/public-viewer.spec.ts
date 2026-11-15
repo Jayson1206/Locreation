@@ -67,6 +67,9 @@ test("the published single-checkpoint tour opens directly and survives reload", 
   await expect(
     page.getByRole("heading", { name: "Finding this checkpoint", exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Unlock anyway", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Explore this place", exact: true }),
   ).toBeVisible();
@@ -75,7 +78,7 @@ test("the published single-checkpoint tour opens directly and survives reload", 
     .getByRole("heading", { level: 2 })
     .innerText();
   const explanation = await page
-    .locator("article section")
+    .locator(".unlocked-content > section")
     .filter({
       has: page.getByRole("heading", {
         name: "Explore this place",

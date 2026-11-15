@@ -64,6 +64,7 @@ function source() {
 }
 beforeEach(() => {
   vi.clearAllMocks();
+  sessionStorage.clear();
   vi.stubEnv("VITE_ENABLE_PHOTO_MATCHING", "true");
   mocks.value = {
     state: { phase: "idle", message: null },
@@ -133,9 +134,10 @@ it("experimental feedback never prevents selecting another checkpoint", async ()
         content={s.bundle.draft.content}
         selectedCheckpointId={selected}
         onSelect={setSelected}
-        renderMatching={(checkpoint) => (
+        renderMatching={(checkpoint, onMatched) => (
           <PhotoMatchPanel
             checkpoint={checkpoint}
+            onMatched={onMatched}
             identity={{ ...s.identity, checkpointId: checkpoint.id }}
             scope={s.scope}
           />
@@ -148,9 +150,13 @@ it("experimental feedback never prevents selecting another checkpoint", async ()
   await user.click(
     screen.getByRole("button", { name: "Try photo comparison" }),
   );
-  expect(screen.getByText("Could not confirm")).toBeInTheDocument();
+  expect(screen.getByText("Couldn’t confirm a match")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Next checkpoint" })).toBeEnabled();
   await user.click(screen.getByRole("button", { name: "Next checkpoint" }));
+  expect(screen.getByRole("article")).not.toHaveTextContent(
+    "Explanation for checkpoint 2",
+  );
+  await user.click(screen.getByRole("button", { name: "Unlock anyway" }));
   expect(screen.getByRole("article")).toHaveTextContent(
     "Explanation for checkpoint 2",
   );
@@ -189,7 +195,9 @@ it("processing errors are separate from an unconfirmed match and offer retry", a
     screen.getByRole("button", { name: "Try photo comparison" }),
   );
   expect(screen.getByRole("alert")).toHaveTextContent("cannot run");
-  expect(screen.queryByText("Could not confirm")).not.toBeInTheDocument();
+  expect(
+    screen.queryByText("Couldn’t confirm a match"),
+  ).not.toBeInTheDocument();
   await userEvent.click(
     screen.getByRole("button", { name: "Choose another photo" }),
   );
@@ -253,3 +261,114 @@ it("a publication change clearly requires reloading the tour", async () => {
   );
   expect(screen.getByRole("button", { name: "Reload tour" })).toBeEnabled();
 });
+
+it("notifies reveal only for a successful result bound to this checkpoint and revision", () => {
+  const s = source(),
+    onMatched = vi.fn();
+  const view = render(<PhotoMatchPanel {...s} onMatched={onMatched} />);
+  const result = {
+    operationId: "match-1",
+    identity: s.identity,
+    status: "unconfirmed" as const,
+    methodVersion: "orb-v1",
+  };
+  mocks.value = {
+    ...mocks.value,
+    state: { phase: "result", message: null },
+    result,
+  };
+  view.rerender(<PhotoMatchPanel {...s} onMatched={onMatched} />);
+  expect(onMatched).not.toHaveBeenCalled();
+  mocks.value = {
+    ...mocks.value,
+    result: {
+      ...result,
+      status: "similarities",
+      identity: { ...s.identity, revision: 7 },
+    },
+  };
+  view.rerender(<PhotoMatchPanel {...s} onMatched={onMatched} />);
+  expect(onMatched).not.toHaveBeenCalled();
+  mocks.value = {
+    ...mocks.value,
+    result: { ...result, status: "similarities" },
+  };
+  view.rerender(<PhotoMatchPanel {...s} onMatched={onMatched} />);
+  expect(onMatched).toHaveBeenCalledOnce();
+  view.rerender(<PhotoMatchPanel {...s} onMatched={() => onMatched()} />);
+  expect(onMatched).toHaveBeenCalledOnce();
+});
+
+for (const phase of ["unconfirmed", "error", "disabled"] as const) {
+  it(
+    "the public learner can unlock manually when comparison is " + phase,
+    async () => {
+      const s = source();
+      mocks.getPublicTour.mockResolvedValue({
+        shareId: s.scope.shareId,
+        revision: 8,
+        content: s.bundle.draft.content,
+        publishedAt: "2026-10-19T12:00:00Z",
+      });
+      if (phase === "disabled")
+        vi.stubEnv("VITE_ENABLE_PHOTO_MATCHING", "false");
+      else
+        mocks.value =
+          phase === "unconfirmed"
+            ? {
+                ...mocks.value,
+                state: { phase: "result", message: null },
+                result: {
+                  operationId: "unconfirmed",
+                  identity: s.identity,
+                  status: "unconfirmed",
+                  methodVersion: "orb-v1",
+                },
+              }
+            : {
+                ...mocks.value,
+                state: {
+                  phase: "error",
+                  message: "This browser cannot run photo comparison.",
+                },
+              };
+      render(
+        <RouterProvider
+          router={createMemoryRouter(
+            [{ path: "/t/:shareId", element: <PublicTourPage /> }],
+            { initialEntries: ["/t/public-share"] },
+          )}
+        />,
+      );
+      await screen.findByRole("button", { name: "Unlock anyway" });
+      if (phase !== "disabled") {
+        await userEvent.click(
+          screen.getByRole("button", { name: "Try photo comparison" }),
+        );
+        expect(
+          screen.getByText(
+            phase === "unconfirmed"
+              ? "Couldn’t confirm a match"
+              : "This browser cannot run photo comparison.",
+          ),
+        ).toBeVisible();
+      }
+      expect(
+        screen.queryByText("Explanation for checkpoint 1"),
+      ).not.toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Unlock anyway" }),
+      );
+      expect(screen.getByText("Explanation for checkpoint 1")).toBeVisible();
+      await userEvent.click(
+        screen.getByRole("button", { name: "Next checkpoint" }),
+      );
+      expect(
+        screen.queryByText("Explanation for checkpoint 2"),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Unlock anyway" }),
+      ).toBeEnabled();
+    },
+  );
+}

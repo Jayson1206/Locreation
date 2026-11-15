@@ -183,6 +183,12 @@ it("review offers editable current/suggested text and a separate unselected reor
   );
   expect(screen.getByText(content.title)).toBeInTheDocument();
   expect(
+    screen.getByRole("heading", { name: "Experience details" }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("heading", { name: "Checkpoint 1 · Checkpoint 1" }),
+  ).toBeVisible();
+  expect(
     screen.getByLabelText("Use suggested checkpoint order"),
   ).not.toBeChecked();
   await user.click(screen.getByRole("button", { name: "Select none" }));

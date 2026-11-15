@@ -135,6 +135,10 @@ it("previews text without publishing or saving", async () => {
   mount();
   await screen.findByLabelText("Tour title");
   await user.click(screen.getByRole("button", { name: "Preview" }));
+  expect(
+    screen.queryByText("Explanation for checkpoint 1"),
+  ).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Unlock anyway" }));
   expect(screen.getByText("Explanation for checkpoint 1")).toBeVisible();
   expect(mocks.publishTour).not.toHaveBeenCalled();
   expect(mocks.saveDraft).not.toHaveBeenCalled();

@@ -8,6 +8,10 @@ test("optional hosted photo comparison uses real references without uploading th
     "Set an explicitly fictional published matching fixture ID.",
   );
   await page.goto("/t/" + shareId);
+  await expect(page.locator(".unlocked-content")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Unlock anyway", exact: true }),
+  ).toBeEnabled();
   await page
     .getByRole("button", { name: "Try photo comparison", exact: true })
     .click();
@@ -24,6 +28,12 @@ test("optional hosted photo comparison uses real references without uploading th
   await expect(
     page.getByText("Visual similarities found", { exact: true }),
   ).toBeVisible({ timeout: 25000 });
+  await expect(
+    page.getByRole("heading", { name: "Explore this place", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Unlock anyway", exact: true }),
+  ).toHaveCount(0);
   await page
     .getByText("Visual similarities found", { exact: true })
     .scrollIntoViewIfNeeded();
@@ -62,5 +72,12 @@ test("optional hosted photo comparison uses real references without uploading th
       name: "Fictional second checkpoint",
       exact: true,
     }),
+  ).toBeVisible();
+  await expect(page.locator(".unlocked-content")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Unlock anyway", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Explore this place", exact: true }),
   ).toBeVisible();
 });

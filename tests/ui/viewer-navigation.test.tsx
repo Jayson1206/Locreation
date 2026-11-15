@@ -25,6 +25,7 @@ it("opens the final checkpoint directly from the compact selector and moves back
   });
   expect(selector).toBeEnabled();
   await user.selectOptions(selector, "00000000-0000-4000-8000-000000000003");
+  await user.click(screen.getByRole("button", { name: "Unlock anyway" }));
   expect(
     within(screen.getByRole("article")).getByText(
       "Explanation for checkpoint 3",
@@ -34,6 +35,7 @@ it("opens the final checkpoint directly from the compact selector and moves back
     screen.getByRole("navigation", { name: "Suggested order" }),
   ).toHaveTextContent("3 of 3");
   await user.click(screen.getByRole("button", { name: "Previous checkpoint" }));
+  await user.click(screen.getByRole("button", { name: "Unlock anyway" }));
   expect(
     within(screen.getByRole("article")).getByText(
       "Explanation for checkpoint 2",
@@ -48,6 +50,7 @@ it("keeps the compact selector synchronized with selection from the checkpoint l
   await user.click(
     screen.getByRole("button", { name: /Checkpoint 3\s*Finish/ }),
   );
+  await user.click(screen.getByRole("button", { name: "Unlock anyway" }));
   expect(
     within(screen.getByRole("article")).getByText(
       "Explanation for checkpoint 3",

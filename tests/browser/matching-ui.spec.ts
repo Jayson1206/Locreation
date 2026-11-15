@@ -7,6 +7,14 @@ for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await installAppFixtures(page);
       await page.goto("/t/" + fixtureShareId);
+      await expect(page.getByRole("article")).not.toContainText(
+        "Explanation for checkpoint 1",
+      );
+      await expect(
+        page.getByRole("button", { name: "Unlock anyway" }),
+      ).toBeEnabled();
+      await page.getByRole("button", { name: "Start experience" }).click();
+      await expect(page.locator("article h2")).toBeFocused();
       await page.getByRole("button", { name: "Try photo comparison" }).click();
       const outbound: { method: string; url: string; body: string | null }[] =
         [];
@@ -45,6 +53,12 @@ for (const width of [1440, 390]) {
           ),
         ),
       ).toBe(false);
+      await expect(page.getByRole("article")).toContainText(
+        "Explanation for checkpoint 1",
+      );
+      await expect(
+        page.getByRole("button", { name: "Unlock anyway" }),
+      ).toHaveCount(0);
       await expect(
         page.getByRole("button", { name: "Next checkpoint" }),
       ).toBeEnabled();
@@ -61,8 +75,21 @@ for (const width of [1440, 390]) {
         fullPage: false,
       });
       await page.getByRole("button", { name: "Next checkpoint" }).click();
+      await expect(page.locator("article h2")).toBeFocused();
+      await expect(page.getByRole("article")).not.toContainText(
+        "Explanation for checkpoint 2",
+      );
+      await page.getByRole("button", { name: "Unlock anyway" }).click();
       await expect(page.getByRole("article")).toContainText(
         "Explanation for checkpoint 2",
+      );
+      await page.getByRole("button", { name: "Previous checkpoint" }).click();
+      await expect(page.getByRole("article")).toContainText(
+        "Explanation for checkpoint 1",
+      );
+      await page.reload();
+      await expect(page.getByRole("article")).toContainText(
+        "Explanation for checkpoint 1",
       );
     },
   );

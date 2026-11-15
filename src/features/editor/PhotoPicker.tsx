@@ -60,6 +60,10 @@ export function PhotoPicker({
     <fieldset className="photo-picker">
       <legend>Checkpoint photos</legend>
       <p className="field-hint">
+        Location guidance photos stay visible. Learning illustrations appear
+        with the unlocked content.
+      </p>
+      <p className="field-hint">
         Up to 5 photos. JPEG, PNG or WebP, under 10 MB each. Photos are resized
         and embedded metadata is removed.
       </p>

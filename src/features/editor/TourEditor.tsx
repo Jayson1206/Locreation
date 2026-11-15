@@ -1,3 +1,4 @@
+import { eligibleMatchingPhotos } from "../matching/types";
 import { readConfig } from "../../lib/config";
 import { AiAuthoringPanel } from "../ai/AiProposalReview";
 import { AuthoringBrief } from "../ai/AuthoringBrief";
@@ -250,6 +251,19 @@ function Editor({ tourId }: { tourId: string }) {
           </button>
         </div>
       </div>
+      {!preview && (
+        <nav className="editor-section-nav" aria-label="Editing sections">
+          <a href="#editor-overview">Experience details</a>
+          <a href="#editor-checkpoint">Checkpoint editor</a>
+          <a href="#editor-ai">Private brief &amp; AI</a>
+        </nav>
+      )}
+      {preview && (
+        <p className="notice preview-guidance">
+          Private preview. Try unlocking the content as a learner would. Return
+          to editing to make changes; publishing is a separate step.
+        </p>
+      )}
       {draft.recoveryWarning && (
         <div className="notice">
           <p>{draft.recoveryWarning}</p>
@@ -369,26 +383,25 @@ function Editor({ tourId }: { tourId: string }) {
           }
           renderMatching={
             readConfig().enablePhotoMatching
-              ? (checkpoint) => (
-                  <Suspense
-                    fallback={
-                      <p role="status">Loading optional photo comparison…</p>
-                    }
-                  >
-                    <DraftPhotoMatchPanel
-                      draft={draft}
-                      checkpoint={checkpoint}
-                      uploading={uploading}
-                    />
-                  </Suspense>
-                )
+              ? (checkpoint, onMatched) =>
+                  eligibleMatchingPhotos(checkpoint).length ? (
+                    <Suspense
+                      fallback={
+                        <p role="status">Loading optional photo comparison…</p>
+                      }
+                    >
+                      <DraftPhotoMatchPanel
+                        draft={draft}
+                        checkpoint={checkpoint}
+                        onMatched={onMatched}
+                        uploading={uploading}
+                      />
+                    </Suspense>
+                  ) : null
               : undefined
           }
-          renderPhotos={(c) => (
-            <PhotoGallery
-              photos={c.photos}
-              scope={{ mode: "author", tourId }}
-            />
+          renderPhotos={(_, photos) => (
+            <PhotoGallery photos={photos} scope={{ mode: "author", tourId }} />
           )}
         />
       ) : (
@@ -406,8 +419,15 @@ function Editor({ tourId }: { tourId: string }) {
             </fieldset>
           </aside>
           <div className="editor-form">
-            <fieldset className="form-section tour-overview">
-              <legend>Tour overview</legend>
+            <fieldset
+              className="form-section tour-overview"
+              id="editor-overview"
+            >
+              <legend>Experience details</legend>
+              <p className="field-hint">
+                This title and introduction are shown to learners. Say what they
+                will explore and what they should do.
+              </p>
               <label>
                 Tour title
                 <input
@@ -435,7 +455,10 @@ function Editor({ tourId }: { tourId: string }) {
             </fieldset>
             {checkpoint ? (
               <>
-                <div className="selected-checkpoint-heading">
+                <div
+                  className="selected-checkpoint-heading"
+                  id="editor-checkpoint"
+                >
                   <h2>
                     Checkpoint{" "}
                     {content.checkpoints.findIndex(
@@ -499,23 +522,28 @@ function Editor({ tourId }: { tourId: string }) {
                 Select or add a checkpoint to edit its details.
               </p>
             )}
-            <AuthoringBrief
-              content={content}
-              context={draft.context}
-              selectedCheckpointId={checkpoint?.id ?? null}
-              onChange={draft.updateContext}
-            />
           </div>
         </div>
       )}
-      <div hidden={preview} className="ai-editor-region">
+      <section
+        hidden={preview}
+        className="ai-editor-region"
+        id="editor-ai"
+        aria-label="Private brief and AI assistance"
+      >
+        <AuthoringBrief
+          content={content}
+          context={draft.context}
+          selectedCheckpointId={checkpoint?.id ?? null}
+          onChange={draft.updateContext}
+        />
         <AiAuthoringPanel
           key={draft.ownerKey}
           draft={draft}
           uploading={uploading}
           onReviewDirtyChange={setReviewDirty}
         />
-      </div>
+      </section>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { eligibleMatchingPhotos } from "../matching/types";
 import { readConfig } from "../../lib/config";
 import { lazy, Suspense, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -42,25 +43,24 @@ function Preview({ tourId }: { tourId: string }) {
           }
           renderMatching={
             readConfig().enablePhotoMatching
-              ? (checkpoint) => (
-                  <Suspense
-                    fallback={
-                      <p role="status">Loading optional photo comparison…</p>
-                    }
-                  >
-                    <DraftPhotoMatchPanel
-                      draft={draft}
-                      checkpoint={checkpoint}
-                    />
-                  </Suspense>
-                )
+              ? (checkpoint, onMatched) =>
+                  eligibleMatchingPhotos(checkpoint).length ? (
+                    <Suspense
+                      fallback={
+                        <p role="status">Loading optional photo comparison…</p>
+                      }
+                    >
+                      <DraftPhotoMatchPanel
+                        draft={draft}
+                        checkpoint={checkpoint}
+                        onMatched={onMatched}
+                      />
+                    </Suspense>
+                  ) : null
               : undefined
           }
-          renderPhotos={(c) => (
-            <PhotoGallery
-              photos={c.photos}
-              scope={{ mode: "author", tourId }}
-            />
+          renderPhotos={(_, photos) => (
+            <PhotoGallery photos={photos} scope={{ mode: "author", tourId }} />
           )}
         />
       ) : (

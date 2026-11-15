@@ -16,7 +16,7 @@ Authors create educational tours on laptops or phones. Learners view shared tour
 
 ## Product Purpose
 
-Create, save, preview and publish location experiences manually, with optional reviewed AI text proposals for approved adult development testing. A learner can read every checkpoint and use photos, directions and pins to find it.
+Create, save, preview and publish location experiences manually, with optional reviewed AI text proposals for approved adult development testing. A learner can open every checkpoint and use photos, directions and pins to find it. The explanation, illustrations and activity start concealed, and reveal after a successful local photo comparison or the always-available manual unlock.
 
 ## Operating Context
 
@@ -28,7 +28,7 @@ Private drafts, explicit publication updates at stable links, optional activity 
 
 ## Evidence on Hand
 
-Approved 6 October manual baseline and19 October combined AI/matching design and plans, implemented20 October. No verified campus content or brand assets supplied. Sample data stays explicitly fictional and test-only.
+Approved 6 October manual baseline and19 October combined AI/matching design and plans, implemented20 October. The author selected three Nottingham Malaysia locations for an interview example on15 November2026. Official-source draft text is in docs/examples. Exact pins, Blue/Red block identification and the author's photos still need confirmation. Synthetic matching fixtures remain explicitly fictional and test-only.
 
 ## Product Principles
 

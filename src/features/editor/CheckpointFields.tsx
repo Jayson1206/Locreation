@@ -32,6 +32,10 @@ export function CheckpointFields({
         aria-label="Location guidance"
       >
         <h3>Location guidance</h3>
+        <p className="field-hint">
+          Always visible to learners, so they can find this place before
+          unlocking its content.
+        </p>
         <label>
           How to find this checkpoint
           <textarea
@@ -96,6 +100,10 @@ export function CheckpointFields({
         aria-label="Learning content"
       >
         <h3>Learning content</h3>
+        <p className="field-hint">
+          The explanation and activity appear after a successful photo
+          comparison or manual unlock. Both paths reveal the same content.
+        </p>
         <label>
           Educational explanation
           <textarea

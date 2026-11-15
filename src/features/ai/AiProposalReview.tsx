@@ -114,6 +114,28 @@ export function AiProposalReview({
     if (action === "dismiss") onDismiss();
     else onGenerate(action);
   }
+  const groups = [
+    ...new Set(proposal.suggestions.map((item) => item.checkpointId)),
+  ].map((checkpointId) => {
+    const index = content.checkpoints.findIndex(
+      (item) => item.id === checkpointId,
+    );
+    return {
+      checkpointId,
+      label:
+        checkpointId === null
+          ? "Experience details"
+          : index >= 0
+            ? "Checkpoint " +
+              (index + 1) +
+              " · " +
+              (content.checkpoints[index].title || "Untitled checkpoint")
+            : "Removed checkpoint",
+      items: proposal.suggestions.filter(
+        (item) => item.checkpointId === checkpointId,
+      ),
+    };
+  });
   return (
     <section className="ai-review" aria-label="AI suggestion review">
       <div className="ai-review-heading">
@@ -123,9 +145,12 @@ export function AiProposalReview({
         </span>
       </div>
       <p>
-        Choose the changes you want to keep. You can edit each suggestion before
-        applying it. Applying consumes this proposal; unchecked sections are
-        discarded.
+        Review and edit the suggested text below. Applying saves your selected
+        changes to the private draft. Publish separately to update the shared
+        experience. Unchecked suggestions are discarded.
+      </p>
+      <p className="field-hint">
+        Edits inside this review stay here until you apply them.
       </p>
       {stale && (
         <p className="error" role="alert">
@@ -159,68 +184,76 @@ export function AiProposalReview({
             {selected.length} of {proposal.suggestions.length} selected
           </span>
         </div>
-        {proposal.suggestions.map((item) => {
-          const key = suggestionKey(item),
-            checkpoint = item.checkpointId
-              ? content.checkpoints.find(
-                  (checkpoint) => checkpoint.id === item.checkpointId,
-                )
-              : null;
-          const name =
-            (item.checkpointId === null
-              ? "Experience"
-              : checkpoint?.title || "Checkpoint") +
-            " " +
-            fieldNames[item.field];
-          const current =
-            item.checkpointId === null
-              ? content[item.field as "title" | "introduction"]
-              : (checkpoint?.[
-                  item.field as
-                    | "title"
-                    | "locationDescription"
-                    | "explanation"
-                    | "activityPrompt"
-                ] ?? "");
-          return (
-            <div className="ai-review-field" key={key}>
-              <label className="ai-choose">
-                <input
-                  type="checkbox"
-                  checked={selected.includes(key)}
-                  onChange={(event) =>
-                    setSelected((old) =>
-                      event.target.checked
-                        ? [...old, key]
-                        : old.filter((id) => id !== key),
+        {groups.map((group) => (
+          <section
+            className="ai-review-group"
+            key={group.checkpointId ?? "experience"}
+          >
+            <h4>{group.label}</h4>
+            {group.items.map((item) => {
+              const key = suggestionKey(item),
+                checkpoint = item.checkpointId
+                  ? content.checkpoints.find(
+                      (checkpoint) => checkpoint.id === item.checkpointId,
                     )
-                  }
-                />
-                Use {name}
-              </label>
-              <div className="ai-comparison">
-                <div className="ai-current">
-                  <h4>Current text</h4>
-                  <p>{current || "No text yet"}</p>
+                  : null;
+              const name =
+                (item.checkpointId === null
+                  ? "Experience"
+                  : checkpoint?.title || "Checkpoint") +
+                " " +
+                fieldNames[item.field];
+              const current =
+                item.checkpointId === null
+                  ? content[item.field as "title" | "introduction"]
+                  : (checkpoint?.[
+                      item.field as
+                        | "title"
+                        | "locationDescription"
+                        | "explanation"
+                        | "activityPrompt"
+                    ] ?? "");
+              return (
+                <div className="ai-review-field" key={key}>
+                  <label className="ai-choose">
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(key)}
+                      onChange={(event) =>
+                        setSelected((old) =>
+                          event.target.checked
+                            ? [...old, key]
+                            : old.filter((id) => id !== key),
+                        )
+                      }
+                    />
+                    Use {name}
+                  </label>
+                  <div className="ai-comparison">
+                    <div className="ai-current">
+                      <p className="ai-current-label">Current draft text</p>
+                      <p>{current || "No text yet"}</p>
+                    </div>
+                    <label>
+                      Suggestion for {name}
+                      <textarea
+                        rows={item.field === "title" ? 2 : 4}
+                        maxLength={limits[item.field]}
+                        value={values[key] ?? item.value}
+                        onChange={(event) =>
+                          setValues((old) => ({
+                            ...old,
+                            [key]: event.target.value,
+                          }))
+                        }
+                      />
+                    </label>
+                  </div>
                 </div>
-                <label>
-                  Suggestion for {name}
-                  <textarea
-                    rows={item.field === "title" ? 2 : 4}
-                    maxLength={limits[item.field]}
-                    value={values[key] ?? item.value}
-                    onChange={(event) =>
-                      setValues((old) => ({
-                        ...old,
-                        [key]: event.target.value,
-                      }))
-                    }
-                  />
-                </label>
-              </div>
-            </div>
-          );
-        })}
+              );
+            })}
+          </section>
+        ))}
         {proposal.suggestedOrder && (
           <div className="ai-order">
             <label className="ai-choose">

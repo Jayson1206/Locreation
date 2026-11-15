@@ -1,5 +1,5 @@
 import type { useDraft } from "../editor/useDraft";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Checkpoint } from "../../domain/tour";
 import { readConfig } from "../../lib/config";
 import type { PhotoScope } from "../media/PhotoGallery";
@@ -9,8 +9,14 @@ type Props = {
   checkpoint: Checkpoint;
   identity: MatchingIdentity;
   scope: PhotoScope;
+  onMatched?: () => void;
 };
-export function PhotoMatchPanel({ checkpoint, identity, scope }: Props) {
+export function PhotoMatchPanel({
+  checkpoint,
+  identity,
+  scope,
+  onMatched,
+}: Props) {
   const photos = eligibleMatchingPhotos(checkpoint),
     ids = photos.map((photo) => photo.assetId);
   const sameScope =
@@ -31,14 +37,38 @@ export function PhotoMatchPanel({ checkpoint, identity, scope }: Props) {
   )
     return null;
   return (
-    <PhotoMatchWorkspace key={JSON.stringify(identity)} identity={identity} />
+    <PhotoMatchWorkspace
+      key={JSON.stringify(identity)}
+      identity={identity}
+      onMatched={onMatched}
+    />
   );
 }
-function PhotoMatchWorkspace({ identity }: { identity: MatchingIdentity }) {
+function PhotoMatchWorkspace({
+  identity,
+  onMatched,
+}: {
+  identity: MatchingIdentity;
+  onMatched?: () => void;
+}) {
   const match = usePhotoMatching(identity),
     [open, setOpen] = useState(false),
     id = useId(),
-    trigger = useRef<HTMLButtonElement>(null);
+    trigger = useRef<HTMLButtonElement>(null),
+    notified = useRef<string | null>(null);
+  useEffect(() => {
+    const result = match.result;
+    if (
+      match.state.phase === "result" &&
+      result?.status === "similarities" &&
+      JSON.stringify(result.identity) === JSON.stringify(identity) &&
+      notified.current !== result.operationId &&
+      onMatched
+    ) {
+      notified.current = result.operationId;
+      onMatched();
+    }
+  }, [match.result, match.state.phase, identity, onMatched]);
   const busy =
     match.state.phase === "preparing" || match.state.phase === "comparing";
   function close() {
@@ -50,28 +80,11 @@ function PhotoMatchWorkspace({ identity }: { identity: MatchingIdentity }) {
     <section className="photo-match-panel" aria-labelledby={id + "-title"}>
       <h3 id={id + "-title"}>Compare a checkpoint photo</h3>
       <p>
-        Experimental and optional. Compare visible features with the author's
-        chosen reference photos. Every checkpoint stays accessible.
+        Experimental. Compare your photo with the author's chosen reference
+        photos.
       </p>
-      <button
-        type="button"
-        ref={trigger}
-        aria-expanded={open}
-        aria-controls={id + "-workspace"}
-        onClick={() => {
-          if (open) close();
-          else setOpen(true);
-        }}
-      >
-        {open ? "Close photo comparison" : "Try photo comparison"}
-      </button>
       {open && (
         <div className="photo-match-workspace" id={id + "-workspace"}>
-          <p className="field-hint">
-            Your photo is processed on this device. It is not uploaded, sent to
-            AI or saved as attendance. JPEG, PNG or WebP, up to 10 MB and 16
-            megapixels.
-          </p>
           <label className="upload-label">
             Choose or take a checkpoint photo
             <input
@@ -86,6 +99,10 @@ function PhotoMatchWorkspace({ identity }: { identity: MatchingIdentity }) {
               }}
             />
           </label>
+          <p className="field-hint">
+            Processed on this device. Your photo is not uploaded or sent to AI.
+            Use JPEG, PNG or WebP, up to 10 MB and 16 megapixels.
+          </p>
           {match.previewUrl && (
             <img
               className="photo-match-preview"
@@ -125,12 +142,14 @@ function PhotoMatchWorkspace({ identity }: { identity: MatchingIdentity }) {
               <h4>
                 {match.result.status === "similarities"
                   ? "Visual similarities found"
-                  : "Could not confirm"}
+                  : "Couldn’t confirm a match"}
               </h4>
               <p>
                 {match.result.status === "similarities"
-                  ? "Some visible features resemble a reference. This does not confirm your location or attendance."
-                  : "The comparison could not establish enough visual similarity. Try a clearer angle or continue exploring."}
+                  ? onMatched
+                    ? "Checkpoint content is unlocked below. This comparison is not proof of your location."
+                    : "Some visible features resemble a reference. This does not confirm your location."
+                  : "Try another angle, or choose Unlock anyway below. An unconfirmed match does not mean you are at the wrong place."}
               </p>
             </div>
           )}
@@ -146,6 +165,19 @@ function PhotoMatchWorkspace({ identity }: { identity: MatchingIdentity }) {
           )}
         </div>
       )}
+      <button
+        type="button"
+        className="secondary"
+        ref={trigger}
+        aria-expanded={open}
+        aria-controls={id + "-workspace"}
+        onClick={() => {
+          if (open) close();
+          else setOpen(true);
+        }}
+      >
+        {open ? "Close photo comparison" : "Try photo comparison"}
+      </button>
     </section>
   );
 }
@@ -153,6 +185,7 @@ export function DraftPhotoMatchPanel({
   draft,
   checkpoint,
   uploading = false,
+  onMatched,
 }: {
   draft: Pick<
     ReturnType<typeof useDraft>,
@@ -160,6 +193,7 @@ export function DraftPhotoMatchPanel({
   >;
   checkpoint: Checkpoint;
   uploading?: boolean;
+  onMatched?: () => void;
 }) {
   if (
     !readConfig().enablePhotoMatching ||
@@ -186,6 +220,7 @@ export function DraftPhotoMatchPanel({
   return (
     <PhotoMatchPanel
       checkpoint={saved}
+      onMatched={onMatched}
       identity={{
         mode: "author",
         tourId: draft.draft.id,

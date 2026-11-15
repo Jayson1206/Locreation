@@ -75,6 +75,7 @@ function PublicTour({ shareId }: { shareId: string }) {
   return (
     publication && (
       <TourView
+        visitKey={"public:" + publication.shareId + ":" + publication.revision}
         content={publication.content}
         selectedCheckpointId={selected}
         onSelect={setSelected}
@@ -88,7 +89,7 @@ function PublicTour({ shareId }: { shareId: string }) {
         }
         renderMatching={
           readConfig().enablePhotoMatching
-            ? (checkpoint) =>
+            ? (checkpoint, onMatched) =>
                 eligibleMatchingPhotos(checkpoint).length ? (
                   <Suspense
                     fallback={
@@ -97,6 +98,7 @@ function PublicTour({ shareId }: { shareId: string }) {
                   >
                     <PhotoMatchPanel
                       checkpoint={checkpoint}
+                      onMatched={onMatched}
                       identity={{
                         mode: "public",
                         shareId: publication.shareId,
@@ -116,9 +118,9 @@ function PublicTour({ shareId }: { shareId: string }) {
                 ) : null
             : undefined
         }
-        renderPhotos={(c) => (
+        renderPhotos={(_, photos) => (
           <PhotoGallery
-            photos={c.photos}
+            photos={photos}
             scope={{
               mode: "public",
               shareId: publication.shareId,
