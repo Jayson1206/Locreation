@@ -68,7 +68,12 @@ it("keeps finding guidance and location photos visible while concealing the stor
   expect(screen.queryByText("How the clock works")).not.toBeInTheDocument();
   expect(screen.queryByText("Observe two features.")).not.toBeInTheDocument();
   expect(screen.getByText(/Photo comparison isn.t available/)).toBeVisible();
-  await userEvent.click(screen.getByRole("button", { name: "Unlock anyway" }));
+  screen.getByRole("button", { name: "Unlock anyway" }).focus();
+  await userEvent.keyboard("{Enter}");
+  expect(
+    screen.getByRole("heading", { name: "Explore this place" }),
+  ).toHaveFocus();
+  expect(screen.getByText("Checkpoint content unlocked")).toBeVisible();
   expect(screen.getByText("Explanation for checkpoint 1")).toBeVisible();
   expect(screen.getByText("How the clock works")).toBeVisible();
   expect(screen.getByText("Observe two features.")).toBeVisible();

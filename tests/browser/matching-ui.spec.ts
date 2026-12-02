@@ -122,3 +122,42 @@ test("cancelling during real runtime startup clears the query and leaves navigat
     page.getByRole("button", { name: "Next checkpoint" }),
   ).toBeEnabled();
 });
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(
+    "manual unlock opens the reading panel with " + reducedMotion + " motion",
+    async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.emulateMedia({ reducedMotion });
+      await installAppFixtures(page);
+      await page.goto("/t/" + fixtureShareId);
+      const panel = page.locator(".checkpoint-reveal-body");
+      await panel.evaluate((element) => {
+        element.addEventListener(
+          "transitionrun",
+          () => {
+            element.setAttribute("data-test-transition-started", "true");
+          },
+          { once: true },
+        );
+      });
+      await page
+        .getByRole("button", { name: "Unlock anyway", exact: true })
+        .press("Enter");
+      await expect(
+        page.getByRole("heading", { name: "Explore this place" }),
+      ).toBeFocused();
+      await expect(
+        page.getByText("Explanation for checkpoint 1"),
+      ).toBeVisible();
+      if (reducedMotion === "reduce") {
+        await expect(panel).toHaveCSS("transition-duration", "0s");
+      } else {
+        await expect(panel).toHaveAttribute(
+          "data-test-transition-started",
+          "true",
+        );
+      }
+    },
+  );
+}

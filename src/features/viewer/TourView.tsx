@@ -75,7 +75,13 @@ function TourVisit({
     if (focusAfterUnlock.current === selectedCheckpointId) {
       focusAfterUnlock.current = null;
       contentRef.current?.focus({ preventScroll: true });
-      contentRef.current?.scrollIntoView?.({ block: "start" });
+      contentRef.current?.scrollIntoView?.({
+        block: "nearest",
+        behavior: window.matchMedia?.("(prefers-reduced-motion: no-preference)")
+          ?.matches
+          ? "smooth"
+          : "instant",
+      });
     }
   }, [revealed, selectedCheckpointId]);
   function unlock(checkpointId: string, focus = false) {

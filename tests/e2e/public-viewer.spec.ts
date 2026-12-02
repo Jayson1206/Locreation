@@ -78,14 +78,7 @@ test("the published single-checkpoint tour opens directly and survives reload", 
     .getByRole("heading", { level: 2 })
     .innerText();
   const explanation = await page
-    .locator(".unlocked-content > section")
-    .filter({
-      has: page.getByRole("heading", {
-        name: "Explore this place",
-        exact: true,
-      }),
-    })
-    .locator("p")
+    .locator(".unlocked-content > p.prose")
     .innerText();
   expect(explanation.trim()).not.toBe("");
   await expect(

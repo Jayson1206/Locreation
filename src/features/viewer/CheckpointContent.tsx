@@ -1,5 +1,5 @@
 import type { Checkpoint } from "../../domain/tour";
-import type { ReactNode, Ref } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 export function CheckpointContent({
   checkpoint,
   locationPhotos,
@@ -21,6 +21,7 @@ export function CheckpointContent({
   revealed: boolean;
   onUnlock: () => void;
 }) {
+  const id = useId();
   return (
     <article className="checkpoint-content">
       <h2 ref={headingRef} tabIndex={-1}>
@@ -38,45 +39,64 @@ export function CheckpointContent({
       </section>
       {locationPhotos}
       <section className="checkpoint-discovery" aria-label="Checkpoint content">
-        {!revealed && (
-          <>
-            <h3>Unlock this checkpoint</h3>
-            <p>
-              {matching
-                ? "Compare a photo to reveal the story and activity, or unlock them manually."
-                : "Photo comparison isn’t available for this checkpoint. You can unlock its story and activity manually."}
-            </p>
-          </>
-        )}
         {matching}
-        {!revealed && (
-          <button className="secondary manual-unlock" onClick={onUnlock}>
-            Unlock anyway
-          </button>
-        )}
-        {revealed && (
-          <div className="unlocked-content">
-            <p className="unlock-status" role="status">
-              Checkpoint content unlocked
-            </p>
-            <section>
-              <h3 ref={contentRef} tabIndex={-1}>
-                Explore this place
-              </h3>
-              <p className="prose">
-                {checkpoint.explanation ||
-                  "An explanation has not been added yet."}
-              </p>
-            </section>
-            {illustrationPhotos}
-            {checkpoint.activityPrompt.trim() && (
-              <section className="activity">
-                <h3>Try this</h3>
-                <p className="prose">{checkpoint.activityPrompt}</p>
-              </section>
+        <div
+          className="checkpoint-reveal"
+          key={checkpoint.id}
+          data-revealed={revealed}
+        >
+          <div className="checkpoint-reveal-header">
+            <span className="checkpoint-reveal-lock" aria-hidden="true" />
+            {revealed ? (
+              <div className="checkpoint-reveal-open">
+                <h3 ref={contentRef} tabIndex={-1}>
+                  Explore this place
+                </h3>
+                <p className="unlock-status" role="status">
+                  Checkpoint content unlocked
+                </p>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="manual-unlock"
+                onClick={onUnlock}
+                aria-labelledby={id + "-unlock"}
+                aria-describedby={id + "-unlock-hint"}
+              >
+                <span>
+                  <span className="manual-unlock-title" id={id + "-unlock"}>
+                    Unlock anyway
+                  </span>
+                  <span className="manual-unlock-hint" id={id + "-unlock-hint"}>
+                    {matching
+                      ? "Read the story without a photo."
+                      : "Photo comparison isn’t available here."}
+                  </span>
+                </span>
+              </button>
             )}
           </div>
-        )}
+          <div className="checkpoint-reveal-body">
+            <div className="checkpoint-reveal-clip">
+              {revealed && (
+                <div className="unlocked-content">
+                  <p className="prose">
+                    {checkpoint.explanation ||
+                      "An explanation has not been added yet."}
+                  </p>
+                  {illustrationPhotos}
+                  {checkpoint.activityPrompt.trim() && (
+                    <section className="activity">
+                      <h3>Try this</h3>
+                      <p className="prose">{checkpoint.activityPrompt}</p>
+                    </section>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </section>
     </article>
   );
