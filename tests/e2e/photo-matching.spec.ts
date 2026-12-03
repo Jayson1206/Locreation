@@ -25,18 +25,16 @@ test("optional hosted photo comparison uses real references without uploading th
   await page
     .getByRole("button", { name: "Compare photo", exact: true })
     .click();
-  await expect(
-    page.getByText("Visual similarities found", { exact: true }),
-  ).toBeVisible({ timeout: 25000 });
+  await expect(page.getByText("Unlocked", { exact: true })).toBeVisible({
+    timeout: 25000,
+  });
   await expect(
     page.getByRole("heading", { name: "Explore this place", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Unlock anyway", exact: true }),
   ).toHaveCount(0);
-  await page
-    .getByText("Visual similarities found", { exact: true })
-    .scrollIntoViewIfNeeded();
+  await page.getByText("Unlocked", { exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: test.info().outputPath("matching-live.png") });
   for (const request of requests) {
     const url = new URL(request.url);

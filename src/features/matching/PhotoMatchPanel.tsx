@@ -75,6 +75,8 @@ function PhotoMatchWorkspace({
   }, [open]);
   const busy =
     match.state.phase === "preparing" || match.state.phase === "comparing";
+  const result = match.state.phase === "result" ? match.result : null;
+  const matched = result?.status === "similarities";
   function close() {
     match.cancel();
     setOpen(false);
@@ -134,29 +136,16 @@ function PhotoMatchWorkspace({
               Cancel comparison
             </button>
           )}
-          {match.state.phase === "result" && match.result && (
-            <div
+          {result && (
+            <p
               className={
                 "photo-match-result " +
-                (match.result.status === "similarities"
-                  ? "matching-similarities"
-                  : "matching-unconfirmed")
+                (matched ? "matching-similarities" : "matching-unconfirmed")
               }
               role="status"
             >
-              <h4>
-                {match.result.status === "similarities"
-                  ? "Visual similarities found"
-                  : "Couldn’t confirm a match"}
-              </h4>
-              <p>
-                {match.result.status === "similarities"
-                  ? onMatched
-                    ? "Checkpoint content is unlocked below. This comparison is not proof of your location."
-                    : "Some visible features resemble a reference. This does not confirm your location."
-                  : "Try another angle, or choose Unlock anyway below. An unconfirmed match does not mean you are at the wrong place."}
-              </p>
-            </div>
+              {matched ? (onMatched ? "Unlocked" : "Match found") : "Try again"}
+            </p>
           )}
           {match.state.phase === "error" && match.state.reloadRequired && (
             <button type="button" onClick={() => window.location.reload()}>

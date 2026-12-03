@@ -32,9 +32,9 @@ for (const width of [1440, 390]) {
         page.getByRole("button", { name: "Compare photo" }),
       ).toBeVisible();
       await page.getByRole("button", { name: "Compare photo" }).click();
-      await expect(
-        page.getByText("Visual similarities found", { exact: true }),
-      ).toBeVisible({ timeout: 25000 });
+      await expect(page.getByText("Unlocked", { exact: true })).toBeVisible({
+        timeout: 25000,
+      });
       expect(
         outbound
           .filter((request) => request.method !== "GET")
@@ -115,9 +115,7 @@ test("cancelling during real runtime startup clears the query and leaves navigat
   await page.getByRole("button", { name: "Cancel comparison" }).click();
   release();
   await expect(page.getByAltText("Your comparison photo")).toHaveCount(0);
-  await expect(
-    page.getByText("Visual similarities found", { exact: true }),
-  ).toHaveCount(0);
+  await expect(page.getByText("Unlocked", { exact: true })).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Next checkpoint" }),
   ).toBeEnabled();

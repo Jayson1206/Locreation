@@ -151,7 +151,7 @@ it("experimental feedback never prevents selecting another checkpoint", async ()
   await user.click(
     screen.getByRole("button", { name: "Try photo comparison" }),
   );
-  expect(screen.getByText("Couldn’t confirm a match")).toBeInTheDocument();
+  expect(screen.getByText("Try again")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Next checkpoint" })).toBeEnabled();
   await user.click(screen.getByRole("button", { name: "Next checkpoint" }));
   expect(screen.getByRole("article")).not.toHaveTextContent(
@@ -196,9 +196,7 @@ it("processing errors are separate from an unconfirmed match and offer retry", a
     screen.getByRole("button", { name: "Try photo comparison" }),
   );
   expect(screen.getByRole("alert")).toHaveTextContent("cannot run");
-  expect(
-    screen.queryByText("Couldn’t confirm a match"),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByText("Try again")).not.toBeInTheDocument();
   await userEvent.click(
     screen.getByRole("button", { name: "Choose another photo" }),
   );
@@ -349,7 +347,7 @@ for (const phase of ["unconfirmed", "error", "disabled"] as const) {
         expect(
           screen.getByText(
             phase === "unconfirmed"
-              ? "Couldn’t confirm a match"
+              ? "Try again"
               : "This browser cannot run photo comparison.",
           ),
         ).toBeVisible();
