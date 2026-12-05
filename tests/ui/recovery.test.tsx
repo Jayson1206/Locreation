@@ -1,3 +1,11 @@
+vi.mock("../../src/features/ai/api", () => ({
+  getCapabilities: async () => ({ enabled: false }),
+  getProposal: async () => null,
+}));
+import {
+  parseAuthoringContext,
+  type AuthoringContext,
+} from "../../src/domain/authoring";
 import { beforeEach, it, expect, vi } from "vitest";
 import {
   renderHook,
@@ -18,6 +26,22 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("../../src/features/tours/api", () => ({
   ...mocks,
+  getAuthoringBundle: async (id: string) => ({
+    draft: await mocks.getDraft(id),
+    context: parseAuthoringContext({}),
+    contextRevision: 0,
+  }),
+  saveAuthoringBundle: async (
+    id: string,
+    revision: number,
+    contextRevision: number,
+    content: unknown,
+    context: AuthoringContext,
+  ) => ({
+    draft: await mocks.saveDraft(id, revision, content),
+    context,
+    contextRevision,
+  }),
   publishTour: vi.fn(),
   unpublishTour: vi.fn(),
 }));
@@ -88,7 +112,9 @@ it("keeps a partial coordinate dirty through preview and refuses to save an inco
   const user = userEvent.setup();
   const latitude = await screen.findByLabelText("Latitude");
   await user.type(latitude, "0");
-  expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes");
+  expect(
+    screen.getByRole("status", { name: "Draft save status" }),
+  ).toHaveTextContent("Unsaved changes");
   await user.click(screen.getByRole("button", { name: "Preview" }));
   await user.click(screen.getByRole("button", { name: "Return to editing" }));
   expect(screen.getByLabelText("Latitude")).toHaveValue(0);

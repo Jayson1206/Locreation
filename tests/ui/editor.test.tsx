@@ -1,4 +1,12 @@
-import { beforeEach, it, expect, vi } from "vitest";
+vi.mock("../../src/features/ai/api", () => ({
+  getCapabilities: async () => ({ enabled: false }),
+  getProposal: async () => null,
+}));
+import {
+  parseAuthoringContext,
+  type AuthoringContext,
+} from "../../src/domain/authoring";
+import { afterEach, beforeEach, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -9,15 +17,46 @@ const mocks = vi.hoisted(() => ({
   saveDraft: vi.fn(),
   publishTour: vi.fn(),
   listTours: vi.fn(),
+  uploadPhoto: vi.fn(),
+  prepareImage: vi.fn(),
+  signPhotos: vi.fn(),
 }));
 vi.mock("../../src/features/tours/api", () => ({
   ...mocks,
+  getAuthoringBundle: async (id: string) => ({
+    draft: await mocks.getDraft(id),
+    context: parseAuthoringContext({}),
+    contextRevision: 0,
+  }),
+  saveAuthoringBundle: async (
+    id: string,
+    revision: number,
+    contextRevision: number,
+    content: unknown,
+    context: AuthoringContext,
+  ) => ({
+    draft: await mocks.saveDraft(id, revision, content),
+    context,
+    contextRevision,
+  }),
   unpublishTour: vi.fn(),
 }));
 vi.mock("../../src/features/auth/auth-context", () => ({
   useAuth: () => ({ user: { id: "author-a" } }),
 }));
+vi.mock("../../src/features/media/api", () => ({
+  uploadPhoto: mocks.uploadPhoto,
+  signPhotos: mocks.signPhotos,
+}));
+vi.mock("../../src/features/media/images", () => ({
+  prepareImage: mocks.prepareImage,
+}));
 beforeEach(() => {
+  vi.stubEnv("VITE_ENABLE_PHOTO_MATCHING", "false");
+  mocks.prepareImage.mockResolvedValue(
+    new Blob(["processed"], { type: "image/jpeg" }),
+  );
+  mocks.signPhotos.mockResolvedValue([]);
   sessionStorage.clear();
   vi.clearAllMocks();
   const content = fixture();
@@ -97,6 +136,10 @@ it("previews text without publishing or saving", async () => {
   mount();
   await screen.findByLabelText("Tour title");
   await user.click(screen.getByRole("button", { name: "Preview" }));
+  expect(
+    screen.queryByText("Explanation for checkpoint 1"),
+  ).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Unlock anyway" }));
   expect(screen.getByText("Explanation for checkpoint 1")).toBeVisible();
   expect(mocks.publishTour).not.toHaveBeenCalled();
   expect(mocks.saveDraft).not.toHaveBeenCalled();
@@ -326,7 +369,7 @@ it("cancels internal navigation without losing unfinished checkpoint text", asyn
   const explanation = await screen.findByLabelText("Educational explanation");
   await user.clear(explanation);
   await user.type(explanation, "Keep my unfinished checkpoint.");
-  await user.click(screen.getByRole("link", { name: "← My tours" }));
+  await user.click(screen.getByRole("link", { name: "My tours" }));
   expect(
     screen.getByRole("alertdialog", { name: "Unsaved changes" }),
   ).toBeVisible();
@@ -335,7 +378,7 @@ it("cancels internal navigation without losing unfinished checkpoint text", asyn
   expect(
     screen.queryByRole("alertdialog", { name: "Unsaved changes" }),
   ).not.toBeInTheDocument();
-  await user.click(screen.getByRole("link", { name: "← My tours" }));
+  await user.click(screen.getByRole("link", { name: "My tours" }));
   await user.click(screen.getByRole("button", { name: "Leave page" }));
   expect(
     await screen.findByRole("heading", {
@@ -345,4 +388,218 @@ it("cancels internal navigation without losing unfinished checkpoint text", asyn
   expect(sessionStorage.getItem("tour:recovery:author-a:tour")).toContain(
     "Keep my unfinished checkpoint.",
   );
+});
+
+it("retains newer text when an upload finishes, then requires a separate draft save", async () => {
+  const user = userEvent.setup();
+  let finish: ((value: { assetId: string }) => void) | undefined;
+  mocks.uploadPhoto.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  mount();
+  await screen.findByLabelText("Tour title");
+  await user.upload(
+    screen.getByLabelText("Add checkpoint photo"),
+    new File(["original"], "photo.jpg", { type: "image/jpeg" }),
+  );
+  await waitFor(() => expect(mocks.uploadPhoto).toHaveBeenCalled());
+  expect(screen.getByRole("button", { name: "Save draft" })).toBeDisabled();
+  const title = screen.getByLabelText("Tour title");
+  await user.clear(title);
+  await user.type(title, "Edited during upload");
+  finish!({ assetId: "10000000-0000-4000-8000-000000000001" });
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Save draft" })).toBeEnabled(),
+  );
+  expect(title).toHaveValue("Edited during upload");
+  expect(mocks.saveDraft).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() =>
+    expect(mocks.saveDraft).toHaveBeenCalledWith(
+      "tour",
+      1,
+      expect.objectContaining({
+        title: "Edited during upload",
+        checkpoints: expect.arrayContaining([
+          expect.objectContaining({
+            photos: [
+              {
+                assetId: "10000000-0000-4000-8000-000000000001",
+                role: "location",
+                description: "",
+              },
+            ],
+          }),
+        ]),
+      }),
+    ),
+  );
+});
+it("retries a failed photo using the same upload ID", async () => {
+  const user = userEvent.setup();
+  mocks.uploadPhoto
+    .mockRejectedValueOnce(Error("Network unavailable"))
+    .mockResolvedValueOnce({ assetId: "10000000-0000-4000-8000-000000000001" });
+  mount();
+  await screen.findByLabelText("Tour title");
+  await user.upload(
+    screen.getByLabelText("Add checkpoint photo"),
+    new File(["original"], "photo.jpg", { type: "image/jpeg" }),
+  );
+  await screen.findByText("Network unavailable");
+  await user.click(screen.getByRole("button", { name: "Retry upload" }));
+  await waitFor(() => expect(mocks.uploadPhoto).toHaveBeenCalledTimes(2));
+  expect(mocks.uploadPhoto.mock.calls[0][1]).toBe(
+    mocks.uploadPhoto.mock.calls[1][1],
+  );
+});
+import type { TourContent } from "../../src/domain/tour";
+import { PreviewPage } from "../../src/features/editor/PreviewPage";
+it("the direct private preview signs saved photos and includes guidance without publishing", async () => {
+  const content: TourContent = fixture();
+  content.checkpoints[0].photos = [
+    {
+      assetId: "30000000-0000-4000-8000-000000000001",
+      role: "location",
+      description: "Portrait checkpoint guide",
+    },
+  ];
+  mocks.getDraft.mockResolvedValue({
+    id: "tour",
+    revision: 1,
+    content,
+    updatedAt: "2026-10-07T00:00:00Z",
+  });
+  mocks.signPhotos.mockResolvedValue([
+    {
+      assetId: content.checkpoints[0].photos[0].assetId,
+      url: "https://example.invalid/photo.jpg",
+      expiresAt: Date.now() + 900000,
+    },
+  ]);
+  render(
+    <RouterProvider
+      router={createMemoryRouter(
+        [{ path: "/author/tours/:tourId/preview", element: <PreviewPage /> }],
+        { initialEntries: ["/author/tours/tour/preview"] },
+      )}
+    />,
+  );
+  expect(
+    await screen.findByRole("img", { name: "Portrait checkpoint guide" }),
+  ).toBeVisible();
+  expect(mocks.signPhotos).toHaveBeenCalledWith({
+    mode: "author",
+    tourId: "tour",
+    assetIds: [content.checkpoints[0].photos[0].assetId],
+  });
+  expect(
+    screen.getByRole("region", { name: "Checkpoint guidance map" }),
+  ).toBeVisible();
+  expect(mocks.publishTour).not.toHaveBeenCalled();
+});
+it("a delayed save preserves checkpoint focus and subsequent typing", async () => {
+  let finish!: (v: unknown) => void;
+  mocks.saveDraft.mockImplementation(
+    (_id, revision, content) =>
+      new Promise((resolve) => {
+        finish = () =>
+          resolve({
+            id: "tour",
+            revision: revision + 1,
+            content,
+            updatedAt: "2026-10-07T00:00:00Z",
+          });
+      }),
+  );
+  mount();
+  const input = await screen.findByRole("textbox", {
+    name: "Educational explanation",
+  });
+  const u = userEvent.setup();
+  await u.type(input, " saved");
+  await u.click(screen.getByRole("button", { name: "Save draft" }));
+  await u.type(input, " later");
+  const value = (input as HTMLTextAreaElement).value;
+  finish(null);
+  await waitFor(() =>
+    expect(screen.getByLabelText("Draft save status")).toHaveTextContent(
+      "Unsaved changes",
+    ),
+  );
+  expect(screen.getByRole("textbox", { name: "Educational explanation" })).toBe(
+    input,
+  );
+  expect(input).toHaveFocus();
+  expect(input).toHaveValue(value);
+});
+afterEach(() => vi.unstubAllEnvs());
+it("matching writer choices are explicit and changing to illustration clears reference use", async () => {
+  vi.stubEnv("VITE_ENABLE_PHOTO_MATCHING", "true");
+  const content: import("../../src/domain/tour").TourContent = fixture();
+  content.checkpoints = content.checkpoints.slice(0, 1);
+  content.checkpoints[0].photos = [
+    {
+      assetId: "40000000-0000-4000-8000-000000000001",
+      role: "location",
+      description: "Reference sign",
+    },
+  ];
+  mocks.getDraft.mockResolvedValue({
+    id: "tour",
+    revision: 1,
+    content,
+    updatedAt: "2026-10-06T00:00:00Z",
+  });
+  const user = userEvent.setup();
+  mount();
+  const choice = await screen.findByLabelText(
+    "Use photo 1 as a checkpoint matching reference",
+  );
+  expect(choice).not.toBeChecked();
+  await user.click(choice);
+  await user.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() => expect(mocks.saveDraft).toHaveBeenCalledOnce());
+  expect(
+    mocks.saveDraft.mock.calls[0][2].checkpoints[0].photos[0].useForMatching,
+  ).toBe(true);
+  await user.selectOptions(
+    screen.getByLabelText("Photo 1 purpose"),
+    "illustration",
+  );
+  expect(choice).not.toBeChecked();
+  expect(choice).toBeDisabled();
+});
+it("reader-only mode accepts opted-in data but adds no flag to legacy save payloads", async () => {
+  vi.stubEnv("VITE_ENABLE_PHOTO_MATCHING", "false");
+  const content: import("../../src/domain/tour").TourContent = fixture();
+  content.checkpoints = content.checkpoints.slice(0, 1);
+  content.checkpoints[0].photos = [
+    {
+      assetId: "40000000-0000-4000-8000-000000000001",
+      role: "location",
+      description: "Legacy sign",
+    },
+  ];
+  mocks.getDraft.mockResolvedValue({
+    id: "tour",
+    revision: 1,
+    content,
+    updatedAt: "2026-10-06T00:00:00Z",
+  });
+  const user = userEvent.setup();
+  mount();
+  const description = await screen.findByLabelText("Photo 1 description");
+  expect(
+    screen.queryByLabelText("Use photo 1 as a checkpoint matching reference"),
+  ).not.toBeInTheDocument();
+  await user.type(description, " updated");
+  await user.click(screen.getByRole("button", { name: "Save draft" }));
+  await waitFor(() => expect(mocks.saveDraft).toHaveBeenCalledOnce());
+  expect(
+    mocks.saveDraft.mock.calls[0][2].checkpoints[0].photos[0],
+  ).not.toHaveProperty("useForMatching");
 });

@@ -1,8 +1,17 @@
-import { useEffect, useState } from "react";
+import { eligibleMatchingPhotos } from "../matching/types";
+import { readConfig } from "../../lib/config";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import type { Publication } from "../../domain/tour";
 import { getPublicTour } from "../tours/api";
 import { TourView } from "./TourView";
+import { CheckpointMap } from "../maps/CheckpointMap";
+import { PhotoGallery } from "../media/PhotoGallery";
+const PhotoMatchPanel = lazy(() =>
+  import("../matching/PhotoMatchPanel").then((module) => ({
+    default: module.PhotoMatchPanel,
+  })),
+);
 export function PublicTourPage() {
   const { shareId = "" } = useParams();
   return <PublicTour key={shareId} shareId={shareId} />;
@@ -66,9 +75,59 @@ function PublicTour({ shareId }: { shareId: string }) {
   return (
     publication && (
       <TourView
+        visitKey={"public:" + publication.shareId + ":" + publication.revision}
         content={publication.content}
         selectedCheckpointId={selected}
         onSelect={setSelected}
+        map={
+          <CheckpointMap
+            checkpoints={publication.content.checkpoints}
+            selectedCheckpointId={selected}
+            mode="viewer"
+            onSelect={setSelected}
+          />
+        }
+        renderMatching={
+          readConfig().enablePhotoMatching
+            ? (checkpoint, onMatched) =>
+                eligibleMatchingPhotos(checkpoint).length ? (
+                  <Suspense
+                    fallback={
+                      <p role="status">Loading optional photo comparison…</p>
+                    }
+                  >
+                    <PhotoMatchPanel
+                      checkpoint={checkpoint}
+                      onMatched={onMatched}
+                      identity={{
+                        mode: "public",
+                        shareId: publication.shareId,
+                        revision: publication.revision,
+                        checkpointId: checkpoint.id,
+                        assetIds: eligibleMatchingPhotos(checkpoint).map(
+                          (photo) => photo.assetId,
+                        ),
+                      }}
+                      scope={{
+                        mode: "public",
+                        shareId: publication.shareId,
+                        revision: publication.revision,
+                      }}
+                    />
+                  </Suspense>
+                ) : null
+            : undefined
+        }
+        renderPhotos={(_, photos) => (
+          <PhotoGallery
+            photos={photos}
+            scope={{
+              mode: "public",
+              shareId: publication.shareId,
+              revision: publication.revision,
+            }}
+          />
+        )}
       />
     )
   );

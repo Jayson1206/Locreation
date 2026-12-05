@@ -13,6 +13,10 @@ it("opens checkpoint three directly and allows navigation backwards", async () =
       onSelect={onSelect}
     />,
   );
+  expect(
+    screen.queryByText("Explanation for checkpoint 3"),
+  ).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Unlock anyway" }));
   expect(screen.getByText("Explanation for checkpoint 3")).toBeVisible();
   await userEvent.click(
     screen.getByRole("button", { name: "Previous checkpoint" }),
@@ -29,9 +33,9 @@ it("marks a single checkpoint as both start and finish", () => {
       onSelect={() => {}}
     />,
   );
-  expect(screen.getByText("Start · Finish")).toBeVisible();
+  expect(screen.getByRole("button", { name: /Start · Finish/ })).toBeVisible();
 });
-it("renders authored content as text rather than HTML", () => {
+it("renders authored content as text rather than HTML", async () => {
   const content = fixture();
   content.checkpoints[0].explanation = "<img src=x onerror=alert(1)>";
   render(
@@ -41,6 +45,7 @@ it("renders authored content as text rather than HTML", () => {
       onSelect={() => {}}
     />,
   );
+  await userEvent.click(screen.getByRole("button", { name: "Unlock anyway" }));
   expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeVisible();
   expect(document.querySelector("img")).toBeNull();
 });

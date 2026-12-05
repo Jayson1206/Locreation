@@ -11,3 +11,7 @@ coverage/
 *.tsbuildinfo
 docs/superpowers/plans/2026-10-05-fresh-educational-tour-prototype.md
 docs/superpowers/specs/2026-10-05-fresh-educational-tour-prototype-design.md
+
+supabase/.temp/
+
+public/vendor/matching-worker.js

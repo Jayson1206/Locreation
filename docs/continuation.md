@@ -1,57 +1,106 @@
-# Implementation handover: 7 October 2026
+# Implementation handover: updated 19 October 2026
 
-Paused at the user's explicit request on 7 October 2026 after hosted text-workflow verification. The public website is deployed at https://fyp-educational-tours.pages.dev. Hosted Google sign-in, session reload and the existing three-checkpoint tour's save, preview, publication update, unpublish and republish are now verified on build `f7e804f`. Six signed-out hosted smoke checks passed earlier. Photos and map pin features remain unimplemented, and the full prototype is unfinished. The user intends to resume tomorrow; resume only when requested. No scheduled continuation, wake or monitoring exists.
+Locreation is hosted at https://locreation.pages.dev. The previous https://fyp-educational-tours.pages.dev address remains online for existing shared links. Google authors can create tours/checkpoints, upload photos, place map pins, save, privately preview and publish stable learner links. Every checkpoint stays available without GPS or order restrictions. AI assistance and image matching are outside this release.
 
-## Work location and branch
+Work location: C:\Users\User\Downloads\Github\FinalYearProject, branch feat/manual-tour-website. Preserve user commit 6f66ca4 and the separate old Fieldnotes repo. No remote/push/PR exists. No card, billing or paid trial was enabled.
 
-All project work is in `C:\Users\User\Downloads\Github\FinalYearProject`, branch `feat/manual-tour-website`.
+## Services
 
-Preserve the two pre-existing deleted 5 October planning files. They were not staged. No Git remote or push is configured. Do not restore the old Fieldnotes implementation or build a second nested app.
+- Cloudflare Free Pages locreation, with fyp-educational-tours retained; account d581435d0ddfdebd2694583b1007d369. Authorized Wrangler direct uploads.
+- Supabase uxyejxmhhtwalfhqzuac, Seoul. Google-only auth, private tour-photos, production upload-photo/sign-photos. Temporary media-spike deleted.
+- Google project solid-pact-510815-p1, FYP Educational Tours, client FYP Tours Web. User entered its secret directly into Supabase; never collect it in chat/repo.
+- Hosted Site URL is https://locreation.pages.dev. Its exact /auth/callback is allowed alongside the old hosted callback and the approved localhost/127.0.0.1:5173 callbacks.
+- MapTiler Free key FYP Educational Tours, restricted to locreation.pages.dev, fyp-educational-tours.pages.dev, localhost and 127.0.0.1. Direct MapLibre 6.4.1 uses API requests; preserve attribution/logo.
+- Ignored .env.local contains browser-public configuration only; auth sessions stay outside tracked source.
 
-## Services configured
+All five migrations are applied. Migration history is absent after initial manual SQL: verify/repair before db push. Do not reset live data. Migration005 uses PT409 logical conflicts; custom 40001 caused request timeouts.
 
-- Supabase project `uxyejxmhhtwalfhqzuac`, dashboard https://supabase.com/dashboard/project/uxyejxmhhtwalfhqzuac.
-- Google project `solid-pact-510815-p1`, FYP Educational Tours, OAuth client FYP Tours Web.
-- User entered the Google client secret directly into Supabase. Never request it in chat or store it in the repository.
-- Google callback: `https://uxyejxmhhtwalfhqzuac.supabase.co/auth/v1/callback`.
-- Supabase Site URL is `https://fyp-educational-tours.pages.dev`, verified after reload. Allowed app callbacks include `https://fyp-educational-tours.pages.dev/auth/callback` and both retained local URLs: `http://127.0.0.1:5173/auth/callback` and `http://localhost:5173/auth/callback`.
-- The user approved the exact hosted settings. Existing Google client FYP Tours Web now has the hosted origin as URIs 2, verified by reopening the client after save. Its localhost origin and Supabase callback remain configured.
-- Google-only backend configuration verified: Email Disabled, Google Enabled; other providers and anonymous sign-ins disabled.
-- The user selected the same real Google author for the hosted app. The dashboard loaded the two owned test tours, and reload preserved the hosted session. This is one identity, not a second-author verification.
-- Migrations 202610060001, 202610060002 and 202610060003 were applied through the SQL editor. Repair migration history before CLI db push; do not blindly repeat CREATE TABLE or reset data. The media migration must use version 004 or higher.
-- Ignored .env.local contains only public app configuration. No service-role or management token was collected. MapTiler remains unconfigured.
-- User created/signed into Cloudflare Free. Account ID `d581435d0ddfdebd2694583b1007d369`. Existing Pages project `fyp-educational-tours` now serves https://fyp-educational-tours.pages.dev. Build `f7e804f` was deployed by Wrangler direct upload with branch `main`; deployment URL https://c90ce2e8.fyp-educational-tours.pages.dev. This was a direct upload, not a Git push.
-- Wrangler's limited OAuth callback initially failed because its local receiver expired after 120 seconds. A fresh login with the same account:read, user:read and pages:write scope plus Wrangler's offline access succeeded. The earlier dashboard upload failed because the extension's file-URL permission was off; no extension permission change was needed for the successful CLI deployment. Do not reuse expired callback codes.
-- No card, paid trial or billing was enabled.
+## Evidence and artifacts
 
-## Current implementation
+53 app, eight PGlite, ten Deno, six report-validator and 14 hosted Chromium checks passed, plus lint/typecheck/build and audit 0. See verification.md for precise boundaries.
 
-Google sign-in, owned dashboard, multiple-checkpoint editor, add/remove confirmation/reorder, explicit saves, coordinate validation/recovery, private preview, publish/update/unpublish, stable links and unrestricted learner navigation.
+Hosted create/save/reload/preview/photo/map/publication lifecycle passed. Second real Google account cannot access foreign drafts or media. Real overlapping HTTP checks passed. User reported phone viewing and phone-author GPS/pin/photo; phone save/reload/publish was not explicitly reported.
 
-Photos and map pin placement are not implemented. Numeric coordinate fields are temporary scaffolding.
+Verified private application backup .private/backups/2026-10-07-release: ten tours, 24 checkpoints, five publications, three media rows/JPEGs. Source consistency, independent sample hash and local reconstruction passed; hosted Auth/Storage restore not exercised. Authored coordinates/content make this private.
 
-All 42 app tests, four PostgreSQL integration tests, lint and the production build pass. A build-size warning remains. Live local-frontend/real-Supabase checks verified three complete checkpoints reordered 3/1/2, saved, reloaded, published and freely viewed. Local author and learner viewport checks measured 390px with no horizontal overflow. These local checks do not establish an actual phone or hosted authoring.
+Safe reports .private/foreign-report.json and .private/concurrency-report.json. tests/hosted contains the temporary verification page source; it is omitted from the final deployment. test:hosted validates reports, rather than executing new requests.
 
-The hosted smoke harness is in playwright.config.ts and tests/e2e/public-viewer.spec.ts. Earlier on 7 October 2026, `npm.cmd run test:e2e` with `FYP_E2E_URL=https://fyp-educational-tours.pages.dev` and `FYP_E2E_SHARE_ID=deaf3e57-bc69-4bf6-8487-22dd982618be` passed 6/6 checks against the real hosted website and Supabase. It verifies the signed-out author guard, a published single-checkpoint tour and deep-link reload, an unavailable link, noindex headers and no horizontal overflow at desktop and 390px. It intentionally fails when required configuration is absent. These automated checks alone do not establish hosted Google sign-in, hosted saves, multiple-author access or a physical phone; the separate hosted author checks follow.
+Keep public smoke fixtures and the user's phone-authored tour/photos. The user authorized deletion of the latest three text-only race fixtures, and cleanup completed. All other backed-up tours and all photo records remain. The cleanup tool verifies exact run/title/UUID and refuses media/renamed tours. Failed backups have no complete manifest.
 
-Separate manual hosted learner check: Chrome opened `https://fyp-educational-tours.pages.dev/t/64e15229-9abe-4a54-a4b1-9bab2910c1b0`, loaded all three points and selected `3 Example point 2 Finish` directly from the start. The article showed Example point 2 and `3 of 3`. This establishes direct selection across the published three-checkpoint route, separately from the single-checkpoint automated fixture.
+## Future work
 
-Hosted author/publication check, 7 October 2026 MYT, build `f7e804f`: after the user selected the same Google author, the dashboard and existing `[Test] Three checkpoints` editor loaded. Appended `Hosted authoring verified on 7 October 2026.` to point 3's explanation. Save draft reported Draft saved, reload retained that exact value and private preview displayed it. Refreshing the public tour before publication still showed the old explanation. Publish updates succeeded at the same share link; an already-open learner retained the old snapshot until refresh, which showed the marker. An independent anonymous REST read using only the public apikey, without an author bearer/session, returned HTTP 200, three checkpoints and the published marker. Confirmed unpublish left the draft intact and the already-open learner readable, while reload showed unavailable. Republish restored the same link; reload and a direct jump from the first to final checkpoint succeeded.
+The manual prototype is ready to use. No wake, monitor, keep-alive or recurring work is scheduled. Inspect current git status/docs before changes. Agree a separate scope before AI or image matching. Read operations.md before demonstrations, migration synchronization, cleanup or restore. Free quota/inactivity and large browser bundles remain practical limits.
 
-This hosted check used an existing test tour. It does not establish hosted new-tour creation, a second author, an actual phone, photos, maps or real network races. It does not complete every Task 1 to 4 acceptance item. Hosted evidence paths are `.private/evidence/hosted-author-publish.png`, `.private/evidence/hosted-published-edit.png` and `.private/evidence/hosted-learner-final.png`.
+Final deployed artifact: 9290b55f, app bundle index-DfRhvQ7f.js. All14 hosted checks passed after removing the temporary harness. Built credential-value scan clean; upload-photo/sign-photos are the only active functions. Map layout visually checked at measured390px and desktop, pins clear controls. Viewport reset. Authorized cleanup removed only those three text-only race fixtures; seven backed-up tours and all three photo records remain.
 
-Hosted editor and learner viewport checks both measured width 390, client 375 and scroll 375, without horizontal overflow. An initial author attempt measured 1920 and is not narrow evidence; retargeting the active hosted tab through normal navigation produced the measured 390px result. Fresh captures after the screens rendered were visually inspected: `.private/evidence/hosted-editor-narrow.png` shows the hosted editor controls and `.private/evidence/hosted-learner-narrow.png` shows the final Example point 2 selected. The viewport was then reset. These are browser emulation checks, not a physical phone.
+## Latest design release
 
-The latest build archive is ignored `.private/fyp-website-build.zip`. Rebuild/repackage after code changes, before uploading.
+The user approved and received the clean green workspace on 7 October 2026. Current deployment a3d3b9f7 supersedes 9290b55f; app bundle index-CryWyrqy.js and stylesheet index-CArvWOak.css. Dashboard, editor and learner layouts are updated. Tablet/phone readers use a native checkpoint chooser with content before the map. Author fields are grouped, photos paired with metadata, actual save/publication states retained, and long titles excluded from the sticky toolbar.
 
-## Next steps
+Verification: 55 app tests, lint/typecheck/build and 17 hosted desktop/narrow/tablet browser checks passed. One duplicate tablet run is intentionally skipped. Design detector clean; independent source findings resolved. No new physical-phone report, backend change, auth setting, data cleanup or paid service occurred. All checkpoints remain accessible. See DESIGN.md and verification.md. No scheduled follow-up is active.
 
-Do not begin these steps while paused. Continue only after the user requests resume.
+## Current account-label release
 
-1. Finish remaining foundation acceptance evidence: hosted new-tour creation and a second Google author's sign-in/direct ownership checks. Existing-tour hosted sign-in, save, preview and publication lifecycle are verified; do not repeat setup approval or label them pending. Keep credentials out of chat.
-2. Implement photos, then maps. Text-only multiple-checkpoint authoring is implemented; Task 6 remains partial until photo integration and complete hosted verification. Task 5 preflight identified exclusive upload claims, uncertain-finalization readback and a hosted no-Docker WASM deployment spike as requirements. See the execution ledger for official source links.
-3. Verify the complete hosted author-to-learner workflow including photos and map pins, publication isolation and map/GPS failure access.
-4. Complete two-author ownership/race checks, actual-phone checks, backups, operations and scoped cleanup.
-5. Final independent whole-branch review and Impeccable UI finish checks. Only the earlier foundation review is complete.
+On 7 October 2026, the user requested a visible account identity. Shared header now shows "Signed in as" plus the current session email, including a full-width phone row. It follows auth changes and clears on sign-out. No backend/auth setting or scope changed.
 
-Do not substitute mock data after backend failures or treat local/browser-emulated checks as hosted/physical-device evidence. Fictional fixtures and screenshots are in ignored .private paths. Both test tours remain published in the prototype backend; cleanup has not run.
+Current deployment 2a6f9b73 supersedes a3d3b9f7; app index-DF1EfAw3.js and stylesheet index-CGKKZqEb.css. Verification: 56 app tests, lint/typecheck/build and six affected hosted desktop/narrow public-viewer checks passed. Actual signed-in hosted label and phone viewport verified. No new physical-phone report or data changes.
+
+## Current broader-palette release
+
+The user's latest direction is a less plain website with colours beyond green. The interface now combines navy, coral, blue and amber, with green retained for publication/save states. Uses self-hosted Manrope Variable; OFL text is included in public/licenses/Manrope-OFL.txt. Existing account display, authoring and learner flow remain intact.
+
+Current deployment 514eb07e supersedes 2a6f9b73; app index-B8SktKos.js and stylesheet index-D8zktqWo.css. Verification: 56 app tests, lint/typecheck/build, one design scan, 18 selected colour-contrast pairs and 17 hosted browser checks passed. One duplicate tablet scenario skipped. Desktop/phone visuals and 768px learner overflow checked; no new physical-phone report or performance benchmark. No backend/auth/data/billing changes. See DESIGN.md and verification.md.
+
+## Current Locreation branding release
+
+On 10 October 2026, the user selected Locreation (location + creation) and requested the rename. The shared header, home page, sign-in page, HTML title/description and frontend package now use Locreation. Tagline: Turn places into experiences. A matching route-symbol SVG favicon is included.
+
+Current deployment b338855b supersedes 514eb07e; app index-BP-MhlxB.js and stylesheet index-D8zktqWo.css. The stable website remains https://fyp-educational-tours.pages.dev so existing tour links and configured authentication/map origins keep working. Existing provider project/client/key names are historical service identifiers, not the website brand. No backend, OAuth configuration, authored data, billing, or feature scope changed.
+
+Verification: 56 existing app tests, lint, public configuration validation and production build passed. Four hosted browser checks passed: sign-in screen and published photo/map tour at desktop and 390px widths. Additional live home checks passed at 1440px/390px, confirming the header, tagline, tab title, new app bundle, no horizontal overflow and no page runtime errors; favicon returned SVG with HTTP 200. Both home screenshots were visually inspected. Private evidence: .private/evidence/locreation-home-1440.png and locreation-home-390.png. No new Google account login or physical-phone test was performed. The existing large-bundle warning remains.
+
+## Locreation address release: 10 October 2026
+
+Primary website: https://locreation.pages.dev, Pages project locreation. Production deployment 69be1148-6a1d-422d-8ec2-0ea29a87b375, app index-BP-MhlxB.js and stylesheet index-D8zktqWo.css. The old Pages project remains online at branding deployment b338855b. Both websites use the existing Supabase data and publication IDs. The deployment script targets the new project explicitly. New share links use the current browser origin.
+
+The user approved and the browser saved the new Supabase Site URL, exact callback and MapTiler host while retaining old/local entries. Photo-function CORS adds the exact new HTTPS origin, with lookalike origins denied. Both Edge Functions are deployed at version 2; their explicit authorization and verify_jwt=false configuration are unchanged. No database, authored content, Google OAuth client, billing or feature changes.
+
+Wrangler repeatedly timed out connecting to Cloudflare, while native curl reached the same API. The deployment therefore used the documented Pages direct-upload API with existing Wrangler authentication, kept in memory and passed through curl stdin. Thirteen assets and the existing _headers were uploaded; production deployment status is success. No TLS or computer network protections were changed. The one-off transport helpers and public asset payloads remain ignored under .private; they contain no saved credentials.
+
+Verification: 56 app tests, 11 Deno Edge tests, lint/config/build and 17 hosted desktop/narrow/tablet checks passed. One duplicate tablet scenario was intentionally skipped. Maps, published photos, public reload, unrestricted checkpoint selection, denied GPS and injected map/photo failures passed at the new address. The new-origin Google flow reached the account chooser with the exact new callback. Full Google login return is now verified: the user selected their author account, Chrome reached https://locreation.pages.dev/author, the signed-in account label and existing tours loaded, and the session/tour list survived a reload. No physical-phone test or authored-data write was performed for this address change.
+
+Four selected legacy-origin checks also passed: published text-tour reload and published photo/map/attribution/navigation at desktop and 390px. The new homepage was opened in Chrome, its Locreation title/header/tagline inspected, and its screenshot visually checked. Evidence: the chat workspace output/locreation-new-address.jpg. The user selected the Google account; the agent did not choose one or capture authentication credentials.
+
+The first delayed Google completion returned bad_oauth_state with OAuth state has expired at the new Site URL. A fresh login request completed successfully. This check read the dashboard and reloaded the session without changing authored tours. Screenshot: chat workspace output/locreation-sign-in-verified.jpg. No new frontend deployment or configuration change was needed for the retry.
+
+## Next feature round: 19 October 2026
+
+The hosted release above is still the manual baseline. No AI or matcher product code, new migrations, API credentials or deployment were added during this design round. The user now wants whole-experience AI authoring and optional experimental checkpoint matching built together. Image-matching field tests can follow when the user is free; they are not a gate to building the optional workflow. This supersedes the initial research recommendation to test matching first and generate one checkpoint at a time.
+
+Gemini Free is approved only for the user's own non-sensitive development testing. No participant-study provider/storage/retention decision, billing, card or unrestricted public AI access is implied. No Gemini key has been configured.
+
+The combined written design is [AI authoring and photo matching](superpowers/specs/2026-10-19-ai-authoring-and-photo-matching-design.md), approved by the user on 19 October 2026. The [AI implementation plan](superpowers/plans/2026-10-19-ai-authoring-implementation.md) and [matching implementation plan](superpowers/plans/2026-10-19-checkpoint-photo-matching-implementation.md) are written and pending user review/method selection before product implementation. It includes whole-experience proposals with explicit review/Apply, separate private source context, default-preserved checkpoints/pins/photos/order/endpoints, an initial proposed ten-checkpoint AI bound, and ORB-only browser-local matching with no learner query-photo upload. AI photo context and matching reference choices are separate. Preserve both active shared-link addresses when adding the new photo flag; the old frontend's strict parser needs a compatible reader rollout first.
+
+The user allows up to RM100 total for planning evaluation AI usage. This does not authorize adding a payment card, enabling billing or changing the study provider. Free Gemini is not categorically barred from evaluation: fixed non-personal task materials may be viable under the protocol, while unrestricted participant submissions require a different data-flow assessment. Current API research is a cost/privacy comparison, not ethics approval.
+
+## Active combined feature implementation, 20 October 2026
+
+Branch feat/ai-authoring-photo-matching contains the approved manual-preserving AI review and optional on-device comparison. AI tasks1-5 and matching tasks1-4 are implemented. Local mocked browser and actual-WASM checks pass. The user's replacement GEMINI_API_KEY is saved directly in Supabase; its value is never needed locally. Their own author UUID is verified and adulthood confirmed. Billing remains disabled.
+
+Before declaring release: finish the fresh whole-branch review, repair only proven baseline history, apply the AI forward migration, deploy generation with access disabled, deploy both compatible readers with matching false, apply the matching migration, enable matching on both origins, run controlled whole/scoped Gemini calls and hosted ownership/concurrency checks, then record actual evidence. Never rerun completed implementation tasks because these release steps remain.
+
+Physical-phone photo comparison and a real-location accuracy dataset are still unverified. Field checklist: same checkpoint from changed light/angle/distance; unrelated places; visually similar signs/facades; blank/blurry input; cancelled/unsupported attempts. Record similarities/unconfirmed/error separately and keep every checkpoint available. Do not claim calibrated accuracy or study readiness.
+
+## Combined release completed, 20 October 2026
+
+Final fresh checks:117 app,33 database,27 server,10 backup/report and13 local Chromium tests pass. Each hosted origin passed19 full-suite checks with one intentional duplicate tablet skip. Live whole and selected-section Gemini generation, edited selective Apply, reload, ownership/anonymous/overlapping RPC checks, reference opt-in/out, publication isolation, old-payload preservation and stale signing passed. These counts supersede historical manual-only counts.
+
+Final frontend deployments are ea8cd791 on Locreation and80ddf953 on the preserved old address. Generation includes the scoped-schema correction from9de4990. The shared fictional matching demo is https://locreation.pages.dev/t/5539d358-aec5-41a6-b6e4-8b5b8cf39daa.
+
+The release evidence, corrections, advisor interpretation and limits are in combined-release-2026-10-20.md. The guide is trying-ai-and-photo-matching.md and the RM100 comparison is evaluation-ai-budget.md. The source branch remains feat/ai-authoring-photo-matching; no merge or push was performed. No billing is enabled. Physical-phone comparison and field accuracy remain unverified, as do participant-study provider/storage/access/retention arrangements.
+
+## Interview journey release completed,15 November2026
+
+Branch feat/interview-journeys contains the learner introduction, checkpoint content reveals, manual fallback, visit persistence, navigation focus and grouped author/AI review. The live source is5be7faf, deployed as9c248540 at Locreation and12d629df at the retained address. The verified release record is [interview-journeys-release-2026-11-15.md](interview-journeys-release-2026-11-15.md).
+
+The three-stop Nottingham Malaysia campus example is a saved private draft at https://locreation.pages.dev/author/tours/58cb59f5-efcb-4e89-9b62-15452bd8574d. It needs the author's photos, exact pins and Blue/Red entrance confirmation before publication. Photos and points have not been invented. Physical-phone matching and field accuracy remain pending; participant-study data arrangements are unchanged. No new backend/schema/billing configuration was required.

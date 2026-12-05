@@ -23,8 +23,17 @@ export const checkpointSchema = z
             assetId: z.uuid(),
             role: z.enum(["location", "illustration"]),
             description: text(500),
+            useForMatching: z.boolean().optional(),
           })
-          .strict(),
+          .strict()
+          .refine(
+            (photo) =>
+              photo.useForMatching !== true || photo.role === "location",
+            {
+              message: "Only location photos can be matching references.",
+              path: ["useForMatching"],
+            },
+          ),
       )
       .max(5, "Use no more than five photos per checkpoint."),
   })

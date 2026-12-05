@@ -1,4 +1,8 @@
-import { useEffect, useState } from "react";
+import { eligibleMatchingPhotos } from "../matching/types";
+import { readConfig } from "../../lib/config";
+import { AiAuthoringPanel } from "../ai/AiProposalReview";
+import { AuthoringBrief } from "../ai/AuthoringBrief";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useBlocker, useParams } from "react-router-dom";
 import { newCheckpoint, type TourSummary } from "../../domain/tour";
 import { validateContent, type ValidationIssue } from "../../domain/validation";
@@ -7,6 +11,14 @@ import { TourView } from "../viewer/TourView";
 import { CheckpointFields } from "./CheckpointFields";
 import { CheckpointList } from "./CheckpointList";
 import { useDraft } from "./useDraft";
+import { PhotoPicker } from "./PhotoPicker";
+import { CheckpointMap } from "../maps/CheckpointMap";
+import { PhotoGallery } from "../media/PhotoGallery";
+const DraftPhotoMatchPanel = lazy(() =>
+  import("../matching/PhotoMatchPanel").then((module) => ({
+    default: module.DraftPhotoMatchPanel,
+  })),
+);
 export function TourEditor() {
   const { tourId = "" } = useParams();
   return <Editor key={tourId} tourId={tourId} />;
@@ -21,7 +33,19 @@ function Editor({ tourId }: { tourId: string }) {
     [selected, setSelected] = useState(""),
     [discard, setDiscard] = useState(false),
     [withdraw, setWithdraw] = useState(false);
-  const blocker = useBlocker(draft.dirty);
+  const [uploading, setUploading] = useState(false);
+  const [reviewDirty, setReviewDirty] = useState(false);
+  const hasUnsavedChanges = draft.dirty || draft.contextDirty;
+  const blocker = useBlocker(hasUnsavedChanges || uploading || reviewDirty);
+  useEffect(() => {
+    if (!uploading) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [uploading]);
   useEffect(() => {
     let active = true;
     listTours()
@@ -86,8 +110,9 @@ function Editor({ tourId }: { tourId: string }) {
     if (
       !draft.content ||
       !draft.draft ||
-      draft.dirty ||
+      hasUnsavedChanges ||
       busy ||
+      uploading ||
       draft.status === "saving"
     )
       return;
@@ -134,25 +159,68 @@ function Editor({ tourId }: { tourId: string }) {
   return (
     <section className="page editor-page">
       <Link to="/author" className="back-link">
-        ← My tours
+        <svg
+          className="icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5m5-5-5 5 5 5" />
+        </svg>
+        My tours
       </Link>
-      <div className="page-heading">
+      <div className="editor-title">
         <div>
-          <p className="eyebrow">
+          <p
+            className={
+              "tour-status " +
+              (publication?.isPublished ? "status-published" : "status-draft")
+            }
+          >
             {publication?.isPublished ? "Published tour" : "Private draft"}
           </p>
           <h1>
             {preview ? "Preview your tour" : content.title || "Untitled tour"}
           </h1>
         </div>
+      </div>
+      <div className="editor-toolbar">
+        <p
+          role="status"
+          aria-label="Draft save status"
+          className="save-status"
+          data-state={
+            draft.status === "error" || draft.status === "conflict"
+              ? "error"
+              : hasUnsavedChanges
+                ? "dirty"
+                : "saved"
+          }
+        >
+          {draft.status === "saving"
+            ? "Saving the submitted changes…"
+            : hasUnsavedChanges
+              ? draft.dirty
+                ? "Unsaved changes"
+                : "Unsaved source notes"
+              : draft.message || "All changes saved."}
+        </p>
         <div className="actions">
-          <button onClick={() => setPreview(!preview)}>
+          <button
+            className="secondary"
+            disabled={uploading}
+            onClick={() => setPreview(!preview)}
+          >
             {preview ? "Return to editing" : "Preview"}
           </button>
           <button
+            className="save-button"
             disabled={
-              !draft.dirty ||
+              !hasUnsavedChanges ||
               busy ||
+              uploading ||
               draft.status === "saving" ||
               draft.status === "conflict"
             }
@@ -166,8 +234,9 @@ function Editor({ tourId }: { tourId: string }) {
           <button
             className="primary"
             disabled={
-              draft.dirty ||
+              hasUnsavedChanges ||
               busy ||
+              uploading ||
               draft.status === "saving" ||
               !publication ||
               draft.status === "conflict"
@@ -182,13 +251,19 @@ function Editor({ tourId }: { tourId: string }) {
           </button>
         </div>
       </div>
-      <p role="status" className="save-status">
-        {draft.status === "saving"
-          ? "Saving the submitted changes…"
-          : draft.dirty
-            ? "Unsaved changes"
-            : draft.message || "All changes saved."}
-      </p>
+      {!preview && (
+        <nav className="editor-section-nav" aria-label="Editing sections">
+          <a href="#editor-overview">Experience details</a>
+          <a href="#editor-checkpoint">Checkpoint editor</a>
+          <a href="#editor-ai">Private brief &amp; AI</a>
+        </nav>
+      )}
+      {preview && (
+        <p className="notice preview-guidance">
+          Private preview. Try unlocking the content as a learner would. Return
+          to editing to make changes; publishing is a separate step.
+        </p>
+      )}
       {draft.recoveryWarning && (
         <div className="notice">
           <p>{draft.recoveryWarning}</p>
@@ -261,7 +336,9 @@ function Editor({ tourId }: { tourId: string }) {
             <a href={link} target="_blank" rel="noreferrer">
               Open tour ↗
             </a>
-            <button onClick={() => setWithdraw(true)}>Unpublish</button>
+            <button className="danger-button" onClick={() => setWithdraw(true)}>
+              Unpublish
+            </button>
           </div>
         </div>
       )}
@@ -282,8 +359,10 @@ function Editor({ tourId }: { tourId: string }) {
       {blocker.state === "blocked" && (
         <div className="notice" role="alertdialog" aria-label="Unsaved changes">
           <p>
-            You have unsaved changes. Stay here to save them, or leave with a
-            recovery copy in this tab.
+            You have unfinished changes or an upload. Leaving cancels any
+            selected file. Saved recovery covers text and photo references. Stay
+            here to save, or leave with a recovery copy in this tab. Unapplied
+            AI review edits are not included in recovery.
           </p>
           <button onClick={() => blocker.reset()}>Stay and edit</button>{" "}
           <button onClick={() => blocker.proceed()}>Leave page</button>
@@ -294,22 +373,61 @@ function Editor({ tourId }: { tourId: string }) {
           content={content}
           selectedCheckpointId={selected || checkpoint?.id || ""}
           onSelect={setSelected}
+          map={
+            <CheckpointMap
+              checkpoints={content.checkpoints}
+              selectedCheckpointId={checkpoint?.id ?? null}
+              mode="viewer"
+              onSelect={setSelected}
+            />
+          }
+          renderMatching={
+            readConfig().enablePhotoMatching
+              ? (checkpoint, onMatched) =>
+                  eligibleMatchingPhotos(checkpoint).length ? (
+                    <Suspense
+                      fallback={
+                        <p role="status">Loading optional photo comparison…</p>
+                      }
+                    >
+                      <DraftPhotoMatchPanel
+                        draft={draft}
+                        checkpoint={checkpoint}
+                        onMatched={onMatched}
+                        uploading={uploading}
+                      />
+                    </Suspense>
+                  ) : null
+              : undefined
+          }
+          renderPhotos={(_, photos) => (
+            <PhotoGallery photos={photos} scope={{ mode: "author", tourId }} />
+          )}
         />
       ) : (
         <div className="editor-layout">
           <aside className="editor-guide">
-            <CheckpointList
-              checkpoints={content.checkpoints}
-              selectedId={checkpoint?.id ?? null}
-              onSelect={setSelected}
-              onAdd={addCheckpoint}
-              onMove={moveCheckpoint}
-              onRemove={removeCheckpoint}
-            />
+            <fieldset className="checkpoint-navigation" disabled={uploading}>
+              <CheckpointList
+                checkpoints={content.checkpoints}
+                selectedId={checkpoint?.id ?? null}
+                onSelect={setSelected}
+                onAdd={addCheckpoint}
+                onMove={moveCheckpoint}
+                onRemove={removeCheckpoint}
+              />
+            </fieldset>
           </aside>
           <div className="editor-form">
-            <fieldset>
-              <legend>Tour overview</legend>
+            <fieldset
+              className="form-section tour-overview"
+              id="editor-overview"
+            >
+              <legend>Experience details</legend>
+              <p className="field-hint">
+                This title and introduction are shown to learners. Say what they
+                will explore and what they should do.
+              </p>
               <label>
                 Tour title
                 <input
@@ -336,22 +454,69 @@ function Editor({ tourId }: { tourId: string }) {
               </label>
             </fieldset>
             {checkpoint ? (
-              <CheckpointFields
-                key={checkpoint.id + ":" + draft.draft?.revision}
-                checkpoint={checkpoint}
-                input={draft.inputs[checkpoint.id]}
-                onCoordinatesChange={(input) =>
-                  draft.updateCoordinates(checkpoint.id, input)
-                }
-                onChange={(c) =>
-                  draft.updateContent({
-                    ...content,
-                    checkpoints: content.checkpoints.map((existing) =>
-                      existing.id === c.id ? c : existing,
-                    ),
-                  })
-                }
-              />
+              <>
+                <div
+                  className="selected-checkpoint-heading"
+                  id="editor-checkpoint"
+                >
+                  <h2>
+                    Checkpoint{" "}
+                    {content.checkpoints.findIndex(
+                      (c) => c.id === checkpoint.id,
+                    ) + 1}
+                  </h2>
+                  <p>{checkpoint.title || "Untitled checkpoint"}</p>
+                </div>
+                <CheckpointFields
+                  map={
+                    <CheckpointMap
+                      checkpoints={content.checkpoints}
+                      selectedCheckpointId={checkpoint?.id ?? null}
+                      mode="author"
+                      onSelect={(id) => {
+                        if (!uploading) setSelected(id);
+                      }}
+                      onPositionChange={(id, position) =>
+                        draft.updateCoordinates(id, {
+                          lat: String(position.lat),
+                          lng: String(position.lng),
+                        })
+                      }
+                    />
+                  }
+                  checkpoint={checkpoint}
+                  input={draft.inputs[checkpoint.id]}
+                  onCoordinatesChange={(input) =>
+                    draft.updateCoordinates(checkpoint.id, input)
+                  }
+                  onChange={(c) =>
+                    draft.updateContent({
+                      ...content,
+                      checkpoints: content.checkpoints.map((existing) =>
+                        existing.id === c.id ? c : existing,
+                      ),
+                    })
+                  }
+                />
+                <PhotoPicker
+                  key={checkpoint.id}
+                  tourId={tourId}
+                  checkpoint={checkpoint}
+                  onUploaded={draft.appendPhoto}
+                  onBusyChange={setUploading}
+                  disabled={
+                    draft.status === "saving" || draft.status === "conflict"
+                  }
+                  onChange={(photos) =>
+                    draft.updateContent({
+                      ...content,
+                      checkpoints: content.checkpoints.map((c) =>
+                        c.id === checkpoint.id ? { ...c, photos } : c,
+                      ),
+                    })
+                  }
+                />
+              </>
             ) : (
               <p className="muted">
                 Select or add a checkpoint to edit its details.
@@ -360,6 +525,25 @@ function Editor({ tourId }: { tourId: string }) {
           </div>
         </div>
       )}
+      <section
+        hidden={preview}
+        className="ai-editor-region"
+        id="editor-ai"
+        aria-label="Private brief and AI assistance"
+      >
+        <AuthoringBrief
+          content={content}
+          context={draft.context}
+          selectedCheckpointId={checkpoint?.id ?? null}
+          onChange={draft.updateContext}
+        />
+        <AiAuthoringPanel
+          key={draft.ownerKey}
+          draft={draft}
+          uploading={uploading}
+          onReviewDirtyChange={setReviewDirty}
+        />
+      </section>
     </section>
   );
 }

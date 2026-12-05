@@ -1,0 +1,133 @@
+# Whole-experience AI Authoring Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
+
+**Goal:** Let an author develop a coherent experience from their own checkpoints, locations, selected photos and brief, then review and explicitly apply text suggestions to a private draft.
+
+**Architecture:** Reuse the editor, revision checks, publication snapshot and authenticated Edge Function pattern. Keep private authoring context and the latest generated proposal separate from public TourContent; one Gemini adapter returns validated text suggestions. A database transaction applies selected fields and optional ordering only against the original draft/context/proposal versions.
+
+**Tech Stack:** Existing React/TypeScript/Vite, Zod, Supabase Postgres/Auth/Storage/Edge Functions, Gemini REST, Vitest/PGlite/Deno/Playwright. Use fetch rather than another SDK or agent framework.
+
+**Spec:** [Approved combined design](../specs/2026-10-19-ai-authoring-and-photo-matching-design.md), approved by the user on 19 October 2026. This implementation plan still requires user review.
+
+## Global Constraints
+
+- Work in C:\Users\User\Downloads\Github\FinalYearProject. Preserve the manual baseline and both existing website addresses. Use the worktree skill at execution time; inspect existing attachments before creating an isolated checkout and preserve any uncommitted work.
+- Gemini Free is approved only for the user's own non-sensitive development tests. No card, paid plan, trial or automatic paid fallback is authorized. The later RM100 total evaluation budget authorizes planning, not billing or a study-provider change.
+- Keep AI disabled without the server key and a backend allowlist of confirmed adult development testers. Google sign-in alone does not establish age. No private existing tour is sent merely to test connectivity.
+- Preserve checkpoint UUID/count/pins/photo IDs/roles/descriptions/reference flags. Preserve order and endpoints unless the author independently selects a valid suggested permutation. Publish remains separate.
+- Initially up to 10 checkpoints per AI request; manual limit remains 100. Brief 4,000 characters, checkpoint notes 2,000 each, combined transmitted text 60,000, at most 10 selected images and 6 MB total image bytes before base64.
+- Output budget 8,000 tokens, provider deadline 90 seconds, no automatic generation retry; one active request/author, five starts/ten minutes, twenty/day/author, configurable global one hundred/day. UTC windows; enforce atomically and allow configuration downward.
+- Keep minimal request/Apply receipts for a 24-hour retry window. Expired request IDs never dispatch again. No unlimited raw prompts, copied images, credentials or signed URLs in records/logs.
+- Participant consent, study storage/access/retention, research logging and wider AI activation remain separate release decisions. No generated media, autonomous tools, web grounding, billing changes or live learner GPS in AI requests.
+
+## Review Focus
+
+1. Typing while Save or Apply is in flight must remain local and dirty rather than being replaced by an older response. Task 3 tests this for content and context.
+2. Removed checkpoints/photos and older clients must not leave dangling AI selections or erase unrelated private notes. Task 2 tests pruning and legacy saves.
+3. Scoped regeneration after a source change must not combine different input snapshots. Tasks 2 and 4 test rejection and preservation of the current proposal.
+4. A lost response followed by retry must not create a second model call or second Apply. Tasks 2 and 4 test request fingerprints, terminal receipts and quota counts.
+5. Provider success with malformed, truncated or instruction-injected output must not become saved content. Tasks 1 and 4 test exact field/identity validation and failure.
+
+## File map and interfaces
+
+Existing integrations: src/domain/tour.ts and validation.ts retain public content; src/features/editor/{useDraft,draft-state,TourEditor}.tsx/ts coordinate saved state; src/features/tours/api.ts retains legacy APIs; _shared/http.ts supplies exact-origin CORS and bounded bodies.
+
+Create src/domain/authoring.ts for shared schemas/types/pure mapping, src/features/ai/api.ts for private client calls, AuthoringBrief.tsx for source controls, AiProposalReview.tsx for review, and useAiAuthoring.ts for request/review lifecycle. New server files are _shared/{ai,ai-services,gemini}.ts and generate-experience/index.ts. Keep server operations out of browser imports.
+
+Migration files must be created with the installed CLI's migration new command at execution, after discovering its help. Below, "the ai_authoring migration" means exactly the single timestamped file returned by that command, not an invented filename. Do not edit historical migrations. Extend both current database test loaders to load all migration SQL in filename order; their current five-name arrays would skip new work.
+
+### Task 1: Shared source, proposal and text-patch contracts
+
+**Files:** Create src/domain/authoring.ts, tests/fixtures/authoring.ts, tests/unit/authoring.test.ts. Reuse src/domain/tour.ts and validation.ts; add no private keys to TourContent.
+
+**Interfaces:** Export AuthoringContext = {brief:string; audience:string; learningGoal:string; durationMinutes:number|null; tone:string; checkpoints:Record<string,{placeLabel:string; notes:string; aiPhotoIds:string[]}>}; AuthoringBundle = {draft:TourDraft; context:AuthoringContext; contextRevision:number}. Optional strings default empty; duration is null or an integer 1..1440; audience/tone max200, goal max1000, placeLabel max160, at most100 checkpoint keys and5 unique selected photo IDs/checkpoint.
+
+Export SuggestionTarget as a discriminated union: {checkpointId:null; field:'title'|'introduction'} or {checkpointId:string; field:'title'|'locationDescription'|'explanation'|'activityPrompt'}. TextSuggestion adds value:string. AiScope = {kind:'whole'} | {kind:'fields'; targets:SuggestionTarget[]}. AiProposal contains id, version, requestId, draftRevision, contextRevision, inputFingerprint, model, promptVersion, suggestions, suggestedOrder:string[]|null, and questions:string[] (max20, each max1000). AiSelection = {accepted:TextSuggestion[]; acceptSuggestedOrder:boolean}.
+
+Produce parseAuthoringContext(value:unknown):AuthoringContext, validateProposal(value:unknown, bundle:AuthoringBundle, scope:AiScope):AiProposal, and applyProposalSelection(content:TourContent, proposal:AiProposal, selection:AiSelection):TourContent. Accepted targets must occur once in the original proposal; edited values retain the same target and existing field-length constraints. Validate selected media membership separately against the saved bundle and ready assets. Add a Deno import-map entry for the currently installed Zod version so the same .ts contract can be imported by the Edge Function; use explicit .ts imports where shared.
+
+- [x] Write tests for complete whole scope and exact field scope, duplicates/missing/foreign checkpoint labels, overlong values, private-key exclusion and preservation of non-text data. Key assertions:
+  ```ts
+  expect(result.checkpoints.map(c => c.id)).toEqual(original.checkpoints.map(c => c.id));
+  expect(result.checkpoints.map(c => [c.coordinates, c.photos])).toEqual(original.checkpoints.map(c => [c.coordinates, c.photos]));
+  expect(() => applyProposalSelection(original, proposal, movedEndpointSelection)).toThrow();
+  ```
+- [x] Run npm.cmd test -- tests/unit/authoring.test.ts; expect failure for missing contracts before implementation.
+- [x] Implement the schemas and pure patch/label mapping. Whole scope covers title/introduction plus all four text fields of every existing checkpoint; scoped output covers exactly requested targets. Reorder is an exact permutation with original endpoints, selected independently and committed with the same Apply.
+- [x] Re-run the targeted test and npm.cmd run typecheck; expect both pass. Add tests that original author notes/photo text cannot override system/output rules and that no model-returned coordinates or media fields are accepted.
+- [x] Commit only contracts and their fixtures/tests: feat: define reviewed AI authoring contracts.
+
+### Task 2: Atomic private source, request and Apply persistence
+
+**Files:** Create the CLI-generated ai_authoring migration and tests/database/authoring.test.ts. Modify migration loading in tests/database/{tours,media}.test.ts; preserve existing function signatures as compatibility entry points.
+
+**Interfaces:** Add private.tour_authoring_contexts (tour-owned context JSON and revision), private.tour_ai_proposals (latest ready proposal/version), private.tour_ai_requests (server-issued IDs, fingerprint, scope, expected versions, lifecycle, lease/expiry and bounded receipt), private.ai_usage_counters (atomic author/global windows), and private.tour_ai_apply_receipts (minimal independent Apply receipts, expiring24hours after Apply). No cascading checkpoint foreign keys. Every write locks the parent tour first; ownership is verified inside privileged functions. Enable RLS, restrict search_path, revoke PUBLIC execution, grant authenticated only owner-facing RPCs and service_role only internal generation RPCs. No authorization from user_metadata.
+
+Owner RPCs: get_authoring_bundle(p_id uuid) returns the camelCase AuthoringBundle; save_authoring_bundle(p_id uuid,p_expected_revision bigint,p_expected_context_revision bigint,p_content jsonb,p_context jsonb) returns AuthoringBundle; get_ai_proposal(p_id uuid) returns AiProposal|null; apply_ai_proposal(p_id uuid,p_proposal_id uuid,p_expected_proposal_version bigint,p_expected_revision bigint,p_expected_context_revision bigint,p_operation_id uuid,p_selection jsonb) returns {bundle:AuthoringBundle,operationId:string}; dismiss_ai_proposal(p_id uuid,p_proposal_id uuid,p_expected_version bigint) returns void.
+
+Service-only RPCs: _prepare_ai_request(p_owner_id uuid,p_tour_id uuid,p_expected_revision bigint,p_expected_context_revision bigint,p_expected_proposal_id uuid,p_expected_proposal_version bigint,p_scope jsonb,p_input_fingerprint text,p_preparation_id uuid,p_limits jsonb default {burst:5,authorDay:20,globalDay:100}) returns {requestId:string,expiresAt:string}; _claim_ai_request(p_owner_id uuid,p_request_id uuid) returns {status:'claimed'|'running'|'completed'|'terminal',bundle?:AuthoringBundle,scope?:AiScope,proposal?:AiProposal,receipt?:object}; _finish_ai_request(p_owner_id uuid,p_request_id uuid,p_result jsonb,p_usage jsonb default {inputTokens:0,outputTokens:0}) stores a validated result only if the request still owns its lease and expected proposal ID/version pair. Null ID/version means no ready proposal; never compare a version alone across two different proposal IDs. _fail_ai_request(p_owner_id uuid,p_request_id uuid,p_code text) marks bounded failure without raw provider messages. Input/output validation is repeated where the SQL trust boundary requires it; client validation is insufficient.
+
+- [x] Write failing database tests using real PGlite roles for owner/other/anon/direct-table denial, consistent bundle capture, context-only save keeping draft revision unchanged, checkpoint/photo pruning, old save_tour preserving unrelated context, atomic Apply rollback, proposal-ID/version conflicts (including a different proposal with the same numeric version), same-base scoped replacement, endpoint/media preservation and no public projection of private source. Assert repeated Apply returns the same revision and one receipt.
+- [x] Run npm.cmd run test:database -- tests/database/authoring.test.ts; expect missing RPC failure. Discover CLI help and create the ai_authoring migration. Do not apply anything to the live database yet.
+- [x] Implement the tables/RPCs. Use revision0 for absent context. Avoid draft revision increments on context-only or true no-op saves. Old save_tour must prune removed memberships without dropping remaining notes. Prepare captures a consistent saved snapshot/fingerprint and issues an expiring server ID; a stable client preparationId deduplicates retries of the prepare action itself before issuing IDs or charging start allowances; claim rejects expired or changed sources before provider dispatch. A 120-second active lease bounds crashed requests; lease loss never authorizes a late replacement. No transaction spans the external call.
+- [x] Add/test atomic 5/10-minute,20/day and100/global/day limits (lock global then author counter rows consistently across tours), one active author lease, ID reuse/input mismatch, retry-before-quota deduplication, terminal status after replaced/applied/dismissed proposals and expired-ID rejection. Prune expired receipt records opportunistically in bounded batches; IDs absent from the issued-record set cannot dispatch. Run the full database suite; expect all tests pass. PGlite serial tests do not establish hosted overlapping-request correctness.
+- [x] Commit migration and database tests: feat: persist private AI context and atomic proposal acceptance.
+
+### Task 3: Editor bundle saves and source controls
+
+**Files:** Modify src/features/tours/api.ts, src/features/editor/{useDraft,draft-state}.ts, TourEditor.tsx, tests/unit/draft-state.test.ts, tests/ui/{editor,recovery}.test.tsx. Create src/features/ai/{api.ts,AuthoringBrief.tsx} and tests/ui/authoring-brief.test.tsx. Update app/styles.css only for new controls.
+
+**Interfaces:** Keep getDraft/saveDraft public signatures for compatibility. Add getAuthoringBundle(tourId:string):Promise<AuthoringBundle> and saveAuthoringBundle(tourId:string,expectedDraftRevision:number,expectedContextRevision:number,content:TourContent,context:AuthoringContext):Promise<AuthoringBundle>. useDraft loads the bundle, exposes context/contextRevision/contextDirty, updateContext(context):void, save():Promise<AuthoringBundle|null>, and acceptAppliedBundle(bundle:AuthoringBundle,submitted:{content:TourContent;context:AuthoringContext}):void. Existing void save callers remain valid. Return the actual server bundle; null means validation/save failed and generation must stop.
+
+- [x] Write failing tests for source-only save, draft/context conflict, invalid coordinate input, upload pending, actual returned revision, typing during save/Apply, owner-scoped recovery and legacy recovery lacking context. Assert context-only changes do not make the public content appear unpublished.
+- [x] Run npm.cmd test -- tests/unit/draft-state.test.ts tests/ui/authoring-brief.test.tsx tests/ui/recovery.test.tsx; expect failure before bundle/source support.
+- [x] Extend the existing reducer/hook rather than inventing a second independent draft manager. Recover context with its base revision in the existing account/tour sessionStorage record; older records without context retain the loaded server context and its revision; do not replace existing notes with an empty default. Preserve newer local typing on saved responses. Render brief/audience/goal/duration/tone and per-checkpoint place/fact notes plus explicitly selected AI-photo checkboxes. AI context selection is independent of role/reference selection.
+- [x] Re-run targeted tests plus editor tests and typecheck. Test 11-checkpoint,11-image and over-budget selection errors are shown before Generate and do not change the manual100/five-photo limits. Validate the captured content/context after uploads; stale React state must not supply generation revisions.
+- [x] Commit: feat: add private source brief and consistent authoring saves.
+
+### Task 4: Authenticated bounded Gemini generation
+
+**Files:** Create supabase/functions/_shared/{ai,ai-services,gemini}.ts, supabase/functions/generate-experience/index.ts, and supabase/functions/tests/{ai,gemini}.test.ts. Modify supabase/functions/{deno.json,deno.lock} and config.toml. Reuse _shared/http.ts helpers; keep new errors safe and preserve existing media responses.
+
+**Interfaces:** generateExperience(request:Request,port:AiPort):Promise<Response> handles POST action:'prepare' with preparationId/tour/revision/contextRevision/proposalId/proposalVersion/scope, then action:'generate' with server-issued requestId. AiPort supplies authenticate, prepare, claim, readSelectedPhotos, complete, fail and provider.generate; services uses getUser and existing server Storage access. Gemini generation signature generateGemini(input:ProviderInput,options:{apiKey:string;model:string;signal:AbortSignal;fetcher:typeof fetch}):Promise<{output:unknown;usage:{inputTokens:number;outputTokens:number}}>.
+
+ProviderInput={systemInstruction:string;text:string;images:{checkpointLabel:string;mimeType:'image/jpeg';bytes:Uint8Array}[];responseSchema:Record<string,unknown>} is a bounded serialized brief/source/order context with request-local checkpoint labels and selected inline image bytes. Keep the internal UUID-to-label mapping only inside the handler, not in ProviderInput. It contains no auth identity, internal IDs, exact coordinates, learner queries or unrelated draft fields. Map model-local labels back before domain validation. Use GEMINI_API_KEY, GEMINI_MODEL (initial candidate gemini-3.5-flash-lite) and AI_DEVELOPMENT_AUTHOR_IDS as server-only settings. Confirm actual available model and pin the configured ID before the first live request. No second provider is implemented just because evaluation alternatives were researched.
+
+- [x] Write failing Deno tests using a fake port/fetcher for exact origins/auth/allowlist/ownership, 8,192-byte request-control body bound, media membership,6MB/10-image and60k-text limits, no identity/coordinate leakage, provider output completeness/refusal/malformed JSON, timeouts, scoped same-base preservation and stale completion. Assert retry of the same issued ID calls provider once; replaced/applied/dismissed returns terminal and never calls it.
+- [x] Run npm.cmd run test:edge; expect missing AI handler/adapter tests fail before implementation. Keep tests network-free and pass explicit test configuration instead of real environment secrets.
+- [x] Implement one fetch-based Gemini GenerateContent adapter, using an x-goog-api-key header rather than a secret in the URL, with structured JSON output,8,000 billed-output-token budget where supported,90-second provider AbortController deadline within a110-second overall handler deadline (including media I/O), and no tools/grounding/automatic retries. Use the lesser of90seconds and remaining overall time for the provider call; the120-second database lease outlives this handler budget. Check finish reason and exact schema; reject partial HTTP200 responses. Reuse prepared source versions and independently verify exact selected checkpoint/asset membership, even though existing author media authorization permits other assets in the same tour. Load image bytes sequentially; do not decode/resample them on the CPU-limited Edge runtime.
+- [x] Add verify_jwt=false only with explicit handler session validation, matching existing functions. Enforce backend development allowlist before source reads/provider calls. Keep raw content, URLs and provider error bodies out of logs. Do not enable optional provider request logs/datasets, stored conversation state or file uploads; use inline selected image bytes. Finish with a conditional proposal-version/lease check; a scoped regeneration requires the same saved draft/context base. Re-run Edge/domain tests and lint/typecheck; expect pass.
+- [x] Commit: feat: generate bounded reviewed experience proposals with Gemini.
+
+### Task 5: Review, scoped regeneration and explicit Apply
+
+**Files:** Create src/features/ai/{useAiAuthoring.ts,AiProposalReview.tsx}, tests/ui/ai-authoring.test.tsx; extend src/features/ai/api.ts, editor/TourEditor.tsx and app/styles.css.
+
+**Interfaces:** prepareGeneration(bundle:AuthoringBundle,scope:AiScope,proposalId:string|null,proposalVersion:number|null,preparationId:string):Promise<{requestId:string;expiresAt:string}>; generateProposal(requestId:string,signal:AbortSignal):Promise<{status:'ready';proposal:AiProposal}|{status:'running'|'terminal'}>; getProposal(tourId:string):Promise<AiProposal|null>; applyProposal(tourId:string,proposal:AiProposal,selection:AiSelection,operationId:string):Promise<AuthoringBundle>; dismissProposal(tourId:string,proposalId:string,expectedVersion:number):Promise<void>. useAiAuthoring owns only proposal/request/review state, not another copy of the saved draft.
+
+- [x] Write failing UI tests: Save and generate uses returned bundle; no call on invalid save/upload; exact content/photo disclosure; all/some/edited suggestions; order has an independent checkbox; Apply never publishes; stale/manual/context changes disable Apply; local review edit discard warning; cancellation and late response; scoped regeneration preserves unrequested local edits and replaces only the confirmed scope; review controls freeze during generation while manual editing stays available; reloaded generated proposal; newer-tab conflict; manual editor remains usable after outage/quota denial.
+- [x] Run npm.cmd test -- tests/ui/ai-authoring.test.tsx; expect missing UI/API behavior before implementation.
+- [x] Implement explicit Save and generate, current/suggested comparison with editable values and target selection, assumptions/questions, independently selected order, scoped regenerate, Dismiss and Apply selected changes to private draft. While generation is in flight, disable only proposal review/edit/dismiss/apply controls; manual editing remains available. Confirm disposal of local review edits before starting whole regeneration, or only edited targets before scoped regeneration. Submit edited text only on Apply; reload restores generated text and warns before losing unsubmitted edits. Successful Apply consumes all proposal sections and updates the editor with acceptAppliedBundle; unselected sections are not silently retained for later rebasing.
+- [x] Run targeted UI tests, lint and typecheck. Verify keyboard labels/focus, phone-width layout and helpful stale/error states. Snapshot unchanged pins/photos/endpoints and absence of auto-publish in a test. Keep provider-specific error codes out of ordinary user copy.
+- [x] Commit: feat: review and apply whole-experience AI suggestions.
+
+### Task 6: Hosted preflight, controlled live check and documentation
+
+**Files:** Modify docs/{setup,operations,verification,continuation}.md and existing tests/hosted/live-checks.ts. Add tests/e2e/ai-authoring.spec.ts for local mocked flow; never save author session tokens/storage state in the repo. Coordinate final frontend rollout with Task 5 of the matching plan.
+
+**Interfaces:** No new product APIs. AI enabled means configured server key plus allowlist, not participant readiness. Hosted reports distinguish mocked flow, real Gemini response, overlapping database checks and untested physical-device behavior.
+
+- [x] Run npm.cmd test, npm.cmd run test:database, npm.cmd run test:edge, npm.cmd run lint, npm.cmd run typecheck, npm.cmd run check:config and npm.cmd run build. Fix relevant failures; record actual outputs rather than historical counts. Run the mocked authoring browser flow against a local explicitly configured base URL; do not hit Gemini from automated fixtures.
+- [x] Inspect installed Supabase CLI --help and db/migration subcommand help. Use reviewed SELECT-only SQL to inspect live schema and supabase_migrations.schema_migrations, comparing all five baseline definitions. Repair history only for proven-applied versions using the supported CLI command; do not replay tables, reset or run db push blindly. Take and verify the existing backup before forward changes. Record what was checked and the repair separately from new migration application.
+- [x] Review then apply the single forward migration, run owner/other/anon and actual overlapping-request checks through the authorized existing browser-run harness, and run available advisors after privilege changes. Deploy generate-experience with AI still disabled. Recheck exact-origin unauthorized access, context-only revision behavior, stale scoped generation and duplicate Apply receipts on fictional test tours. Do not remove a user-created tour for cleanup.
+- [x] Configure the user's Gemini key and confirmed adult development-author allowlist through a secure user-owned secret workflow, after the implementation is concrete. Do not collect keys in chat or VITE files. With an explicitly selected non-sensitive test experience, verify one actual whole generation and a scoped request, edit/apply privately, then reload. If credentials are not yet available, report live generation as unverified and leave it disabled; complete unaffected matching/manual checks. No billing or paid-model test is authorized by the RM100 budget answer.
+- [x] Complete the matching plan's two-origin rollout/checks before declaring the combined release. Update docs with selected actual model/prompt/settings, operational24-hour receipt lifecycle, latest-proposal dismissal/replacement/deletion, source/public separation, safe failure/rollback instructions and evidence. Disable AI immediately if needed without deleting authored drafts. Commit: docs: verify controlled AI authoring release.
+
+## Execution handoff
+
+This plan and the [matching implementation plan](2026-10-19-checkpoint-photo-matching-implementation.md) form one implementation round with independently testable features. AI contract/database/UI tasks come first; matcher work can proceed without a Gemini key. Coordinate shared PhotoRef/schema changes and the final release sequentially. No product implementation began while preparing these plans.
+
+Recommended method: native execution in this session, with a fresh whole-branch review before deployment. The source/context/Apply interfaces share state closely; one implementer avoids repeated coordination while retaining an independent final review. User must review both written plans and choose/confirm the method before implementation under the active writing-plans workflow.
+
+References checked 19 October 2026: [Supabase function limits](https://supabase.com/docs/guides/functions/limits), [relevant TLS changelog](https://supabase.com/changelog/cbc-tls-ciphers-deprecated), [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output), [image input](https://ai.google.dev/gemini-api/docs/image-understanding). Current clients should use supported browser/runtime TLS; no custom TLS implementation is required.

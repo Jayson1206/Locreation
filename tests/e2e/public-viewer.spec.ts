@@ -24,7 +24,7 @@ test("a signed-out author is sent to Google sign-in", async ({ page }) => {
   expectNoIndex(await page.goto("/author"));
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fauthor$/);
   await expect(
-    page.getByRole("heading", { name: "A place for your tours", exact: true }),
+    page.getByRole("heading", { name: "Create with Locreation", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Continue with Google", exact: true }),
@@ -41,21 +41,35 @@ test("the published single-checkpoint tour opens directly and survives reload", 
     exact: true,
   });
   await expect(title).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Your route", exact: true }),
-  ).toBeVisible();
-
   const checkpoint = page.locator(".checkpoint-list button");
   await expect(checkpoint).toHaveCount(1);
   await expect(checkpoint).toBeEnabled();
-  await expect(
-    checkpoint.getByText("Start · Finish", { exact: true }),
-  ).toBeVisible();
-  await checkpoint.click();
+  if (page.viewportSize()!.width <= 960) {
+    const selector = page.getByRole("combobox", {
+      name: "Choose a checkpoint",
+    });
+    await expect(selector).toBeVisible();
+    const onlyCheckpoint = selector.locator("option").first();
+    await expect(onlyCheckpoint).toContainText("Start · Finish");
+    await selector.selectOption(
+      (await onlyCheckpoint.getAttribute("value")) as string,
+    );
+  } else {
+    await expect(
+      page.getByRole("heading", { name: "Your route", exact: true }),
+    ).toBeVisible();
+    await expect(
+      checkpoint.getByText("Start · Finish", { exact: true }),
+    ).toBeVisible();
+    await checkpoint.click();
+  }
   await expect(checkpoint).toHaveAttribute("aria-current", "step");
   await expect(
     page.getByRole("heading", { name: "Finding this checkpoint", exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Unlock anyway", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Explore this place", exact: true }),
   ).toBeVisible();
@@ -64,14 +78,7 @@ test("the published single-checkpoint tour opens directly and survives reload", 
     .getByRole("heading", { level: 2 })
     .innerText();
   const explanation = await page
-    .locator("article section")
-    .filter({
-      has: page.getByRole("heading", {
-        name: "Explore this place",
-        exact: true,
-      }),
-    })
-    .locator("p")
+    .locator(".unlocked-content > p.prose")
     .innerText();
   expect(explanation.trim()).not.toBe("");
   await expect(

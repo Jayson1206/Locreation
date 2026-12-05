@@ -56,16 +56,35 @@ export function CheckpointList({
                   aria-label={`Move ${title} up`}
                   onClick={() => onMove(c.id, -1)}
                 >
-                  ↑
+                  <svg
+                    className="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 19V5m-5 5 5-5 5 5" />
+                  </svg>
                 </button>
                 <button
                   disabled={index === checkpoints.length - 1}
                   aria-label={`Move ${title} down`}
                   onClick={() => onMove(c.id, 1)}
                 >
-                  ↓
+                  <svg
+                    className="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14m-5-5 5 5 5-5" />
+                  </svg>
                 </button>
                 <button
+                  className="danger-button"
                   aria-label={`Remove ${title}`}
                   onClick={() => setRemoving(c.id)}
                 >
@@ -77,7 +96,11 @@ export function CheckpointList({
         })}
       </ol>
       {checkpoints.length === 0 && <p>No checkpoints yet. Add one to begin.</p>}
-      <button disabled={checkpoints.length >= 100} onClick={onAdd}>
+      <button
+        className="add-checkpoint"
+        disabled={checkpoints.length >= 100}
+        onClick={onAdd}
+      >
         Add checkpoint
       </button>
       {checkpoints.length >= 100 && (

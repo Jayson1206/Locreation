@@ -40,10 +40,9 @@ export function Dashboard() {
     }
   }
   return (
-    <section className="page">
+    <section className="page dashboard-page">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Author workspace</p>
           <h1>My tours</h1>
           <p>Shape a route, add the learning, then share it.</p>
         </div>
@@ -81,24 +80,38 @@ export function Dashboard() {
       <div className="tour-list">
         {tours?.map((t) => (
           <article className="tour-row" key={t.id}>
-            <div>
-              <p className="eyebrow">
-                {t.isPublished
-                  ? t.revision === t.publishedDraftRevision
-                    ? "Published"
-                    : "Unpublished changes"
-                  : "Private draft"}
-              </p>
+            <div className="tour-row-main">
               <h2>
                 <Link to={"/author/tours/" + t.id}>
                   {t.title || "Untitled tour"}
                 </Link>
               </h2>
-              <p className="muted">
-                Saved {new Date(t.updatedAt).toLocaleString()}
-              </p>
+              <div className="tour-row-topline">
+                <span
+                  className={
+                    "tour-status " +
+                    (t.isPublished
+                      ? t.revision === t.publishedDraftRevision
+                        ? "status-published"
+                        : "status-changed"
+                      : "status-draft")
+                  }
+                >
+                  {t.isPublished
+                    ? t.revision === t.publishedDraftRevision
+                      ? "Published"
+                      : "Unpublished changes"
+                    : "Private draft"}
+                </span>
+                <p className="muted">
+                  Saved{" "}
+                  <time dateTime={t.updatedAt}>
+                    {new Date(t.updatedAt).toLocaleString()}
+                  </time>
+                </p>
+              </div>
             </div>
-            <div className="actions">
+            <div className="actions tour-row-actions">
               <Link className="button secondary" to={"/author/tours/" + t.id}>
                 Edit tour
               </Link>

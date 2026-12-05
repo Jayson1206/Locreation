@@ -1,0 +1,59 @@
+{
+  "content": {
+    "title": "Campus colours and landmarks",
+    "introduction": "Explore three landmarks at the University of Nottingham Malaysia: Trent Building, Blue Building and Red Building. At each stop, look closely at the building, unlock the short reading and try its observation activity. Start at Trent or choose any checkpoint.",
+    "checkpoints": [
+      {
+        "id": "b124d1b5-7ca0-49ed-8489-51456823b1fe",
+        "title": "Trent Building",
+        "coordinates": null,
+        "locationDescription": "Look for Block A, the white building with the clock tower. Use the main lobby as your meeting reference and stop in a public area.",
+        "explanation": "Trent Building is identified as Block A on the University's campus map. The Great Hall is in this building and is used for events, talks and formal gatherings.\n\nA prominent landmark can help you orient yourself. Look at the clock tower, the building's outline and the signs nearby. Which feature would you use to explain this meeting point to someone new?",
+        "activityPrompt": "Find two visible details that would help a new student recognise Trent Building. Describe how you would direct them here without relying on GPS. There is no answer to submit in this prototype.",
+        "photos": []
+      },
+      {
+        "id": "b124d1b5-7ca0-49ed-8489-51456823b1ff",
+        "title": "Blue Building",
+        "coordinates": null,
+        "locationDescription": "Find the blue academic blocks marked B and B1 on the campus plan. Check the block signs as well as the colour, and choose a public viewing point.",
+        "explanation": "The campus map groups Blocks B to E as academic buildings. At this stop, use the building's colour together with its letter code to recognise the place.\n\nColour can be a quick visual cue, but a block sign gives another piece of information. Look for a sign that would still help someone who cannot distinguish the building colours easily.",
+        "activityPrompt": "Look for one colour cue and one written or structural cue. Which would make a better direction for a first-time visitor, and why? Keep your observations to the building rather than photographing people.",
+        "photos": []
+      },
+      {
+        "id": "b124d1b5-7ca0-49ed-8489-51456823b200",
+        "title": "Red Building",
+        "coordinates": null,
+        "locationDescription": "Find the red academic blocks marked C and C1 on the campus plan. Check the block signs and remain on a public path.",
+        "explanation": "This checkpoint is another of the campus's academic buildings. Compare the red building with the blue building you explored earlier, or use the checkpoint chooser to revisit that stop.\n\nThink about how a route becomes easier to describe when you combine landmarks, colours and block codes. The same directions may need a different explanation for someone approaching from another side.",
+        "activityPrompt": "Choose a safe public viewpoint. Give a short direction to this building using both a visible landmark and a block code. What extra information would you add for someone arriving from a different direction?",
+        "photos": []
+      }
+    ]
+  },
+  "context": {
+    "brief": "Create an observation experience at the University of Nottingham Malaysia using Trent Building, Blue Building and Red Building. Learners notice landmarks and compare ways of finding places. Keep it factual, welcoming and short. No invented history, room access claims or attendance verification.",
+    "audience": "New students and campus visitors",
+    "learningGoal": "Recognise three landmarks and explain directions using more than one visible cue.",
+    "durationMinutes": null,
+    "tone": "Welcoming, concise and observational",
+    "checkpoints": {
+      "b124d1b5-7ca0-49ed-8489-51456823b1fe": {
+        "placeLabel": "Trent Building",
+        "notes": "Official current campus map identifies Trent as Block A. University amenities page locates the Great Hall here. The accommodation tour FAQ describes the white clock-tower building and main lobby. Verify the exact outdoor meeting point and place the map pin before publishing.",
+        "aiPhotoIds": []
+      },
+      "b124d1b5-7ca0-49ed-8489-51456823b1ff": {
+        "placeLabel": "Blue Building",
+        "notes": "Current campus map calls B-E academic buildings. The older official 2013 layout plan colours B/B1 blue and C/C1 red. Confirm which exact block/entrance the author means before publishing. Do not invent current departments or room access.",
+        "aiPhotoIds": []
+      },
+      "b124d1b5-7ca0-49ed-8489-51456823b200": {
+        "placeLabel": "Red Building",
+        "notes": "Current campus map calls B-E academic buildings. The older official 2013 layout plan colours B/B1 blue and C/C1 red. Confirm which exact block/entrance the author means before publishing. Do not invent current departments or room access.",
+        "aiPhotoIds": []
+      }
+    }
+  }
+}

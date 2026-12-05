@@ -1,12 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, act } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { App } from "../../src/app/App";
 import { AuthProvider } from "../../src/features/auth/AuthProvider";
 import { RequireAuthor } from "../../src/features/auth/RequireAuthor";
 import { AuthCallback } from "../../src/features/auth/AuthCallback";
 import { safeReturnPath } from "../../src/features/auth/return-path";
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
+  onAuthStateChange: vi.fn(),
   exchange: vi.fn(),
   unsubscribe: vi.fn(),
 }));
@@ -14,18 +16,52 @@ vi.mock("../../src/lib/supabase", () => ({
   supabase: {
     auth: {
       getSession: mocks.getSession,
-      onAuthStateChange: () => ({
-        data: { subscription: { unsubscribe: mocks.unsubscribe } },
-      }),
+      onAuthStateChange: mocks.onAuthStateChange,
       exchangeCodeForSession: mocks.exchange,
     },
   },
 }));
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.onAuthStateChange.mockReturnValue({
+    data: { subscription: { unsubscribe: mocks.unsubscribe } },
+  });
   mocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
 });
 describe("author authentication", () => {
+  it("keeps the visible account in sync with sign-in changes and sign-out", async () => {
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <Routes>
+            <Route element={<App />}>
+              <Route path="/" element={<p>Account check</p>} />
+            </Route>
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(mocks.getSession).toHaveBeenCalled());
+    expect(screen.queryByText("Signed in as")).not.toBeInTheDocument();
+    const notify = mocks.onAuthStateChange.mock.calls[0][0];
+    act(() =>
+      notify("SIGNED_IN", {
+        user: { id: "author-a", email: "author-a@example.test" },
+      }),
+    );
+    expect(screen.getByText("Signed in as")).toBeVisible();
+    expect(screen.getByText("author-a@example.test")).toBeVisible();
+    act(() =>
+      notify("SIGNED_IN", {
+        user: { id: "author-b", email: "author-b@example.test" },
+      }),
+    );
+    expect(screen.queryByText("author-a@example.test")).not.toBeInTheDocument();
+    expect(screen.getByText("author-b@example.test")).toBeVisible();
+    act(() => notify("SIGNED_OUT", null));
+    expect(screen.queryByText("Signed in as")).not.toBeInTheDocument();
+    expect(screen.queryByText("author-b@example.test")).not.toBeInTheDocument();
+  });
   it("does not redirect before the initial session resolves", async () => {
     let done: (v: unknown) => void = () => {};
     mocks.getSession.mockReturnValue(
